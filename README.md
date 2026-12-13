@@ -88,6 +88,7 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # checks the data, type-checks, builds to dist/
 npm run preview  # serves the build
+npm run test:browser  # after a build; needs Python with Playwright
 ```
 
 Get a free API key at [Google AI Studio](https://aistudio.google.com/apikey).

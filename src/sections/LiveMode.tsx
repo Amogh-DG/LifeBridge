@@ -175,7 +175,7 @@ export default function LiveMode() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          {upload('live-image', t.live.imageLabel, ImageUp, IMAGE_TYPES, setImage)}
+          {upload('live-image', t.live.imageLabel, ImageUp, [...IMAGE_TYPES, '.heic', '.heif'], setImage)}
           {upload('live-audio', t.live.audioLabel, FileAudio, [...AUDIO_TYPES, 'audio/*'], setAudio)}
         </div>
 

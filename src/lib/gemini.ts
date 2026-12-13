@@ -24,8 +24,10 @@ const rename: Record<string, string> = { 'audio/x-wav': 'audio/wav', 'audio/x-m4
 export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif'];
 export const AUDIO_TYPES = ['audio/wav', 'audio/mp3', 'audio/mpeg', 'audio/aiff', 'audio/aac', 'audio/ogg', 'audio/flac', 'audio/m4a', 'audio/webm', 'audio/opus'];
 
+const byEnding: Record<string, string> = { heic: 'image/heic', heif: 'image/heif', m4a: 'audio/m4a', opus: 'audio/opus', flac: 'audio/flac', aiff: 'audio/aiff' };
+
 function inline(file: File, allowed: string[]) {
-  const mimeType = rename[file.type] ?? file.type;
+  const mimeType = file.type ? (rename[file.type] ?? file.type) : byEnding[file.name.split('.').pop()!.toLowerCase()];
   if (!allowed.includes(mimeType)) throw new LiveError('fileType');
   return new Promise<{ inlineData: { mimeType: string; data: string } }>((resolve, reject) => {
     const reader = new FileReader();

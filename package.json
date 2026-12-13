@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "vite",
     "build": "node check-data.mjs && tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:browser": "python tests/browser.py"
   },
   "dependencies": {
     "framer-motion": "^15.0.2",
