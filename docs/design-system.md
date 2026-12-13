@@ -157,7 +157,7 @@ Bento grid: 1 column (mobile), 6 columns (768), 12 columns (1024). Gap 12 mobile
 - With `prefers-reduced-motion`, remove movement and stagger. Show the final state at once.
 - Critical results and the 112 button never wait on an animation.
 - One looping exception: a spinner with a text label, only for the indeterminate live-mode wait. It is static under reduced motion. The replay uses staged progress steps that do not loop.
-- The hero triage card builds once: connectors draw left to right (`scaleX`), nodes fade up with a 60ms stagger (all seven). It does not loop.
+- The hero has no entry animation: heading, button, cards and connectors are drawn on first paint.
 - Shared values live in `src/lib/motion.ts` and the CSS tokens in `src/index.css`.
 - Sections containing urgency (demo, report) have no scroll reveal.
 - Demo replay: four stages of 300ms (Reading, Understanding, Triage, Matching), then brief cards fade up 40ms apart (delay capped at the 5th). Labelled as a replay. A critical sample keeps the whole brief visible; only the stage strip runs. Reduced motion skips the stages.

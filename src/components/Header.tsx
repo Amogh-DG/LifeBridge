@@ -14,7 +14,7 @@ export default function Header({ demo }: { demo: boolean }) {
   };
   // The two pages of the site.
   const pages = [
-    { href: '#hero', label: t.nav.how, current: !demo },
+    { href: '#top', label: t.nav.how, current: !demo },
     { href: '#demo', label: t.nav.demo, current: demo },
   ];
 
@@ -22,7 +22,7 @@ export default function Header({ demo }: { demo: boolean }) {
     <header className="border-b border-border bg-surface">
       <div className={`${container} flex flex-wrap items-center gap-x-4 md:flex-nowrap`}>
         <a
-          href="#hero"
+          href="#top"
           className="flex min-h-14 shrink-0 items-center gap-2 whitespace-nowrap font-display text-base font-bold md:text-lg"
         >
           <LifeBuoy size={24} className="text-primary" aria-hidden="true" />

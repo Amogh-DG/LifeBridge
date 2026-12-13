@@ -41,6 +41,10 @@ def check(browser):
     expect(page.locator('#live-text')).to_be_hidden()
     tabs = page.locator('header nav a')
     expect(tabs).to_have_text(['How it works', 'Demo'])
+    # "How it works" goes to the very top, header and all.
+    page.mouse.wheel(0, 600)
+    tabs.nth(0).click()
+    page.wait_for_function('scrollY === 0')
     tabs.nth(1).click()
     expect(page.locator('#live-text')).to_be_visible()
     expect(page.locator('#report')).to_be_visible()
