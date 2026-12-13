@@ -52,6 +52,18 @@ test('unsafe numbers and links are removed, 112 and plain counts stay', () => {
   }
 });
 
+test('a street number or PIN code stays, a number to ring still goes', () => {
+  for (const good of [
+    'Fire at 221 MG Road',
+    'Police needed near 4500 Park Street',
+    'emergency at pin code 560001',
+    'पुलिस 221 एमजी रोड',
+  ])
+    assert.equal(scrub(good), good);
+  for (const bad of ['call 1098 for street children', 'police at 100', 'ambulance 108 is on the road'])
+    assert(scrub(bad).includes('[removed]'), `not scrubbed: ${bad}`);
+});
+
 test('an answer is validated against the schema', () => {
   const answer = {
     language: 'en',

@@ -50,9 +50,12 @@ const COUNT =
   '(?:(?:people|persons?|children|kids|adults|residents|families|homes|houses|students|injured|years?|m|metres?|meters?|feet)\\b|लोग|लोगों|बच्चे|बच्चों|परिवार|घर|घायल|साल|मीटर)';
 // Words that make the number after them part of an address, so it stays.
 const PLACE =
-  '(?:\\b(?:flat|house|plot|building|(?<!control[\\s-]*)rooms?|sector|floor|block|ward|gate|nh)|फ्लैट|मकान|प्लॉट|कमरा|सेक्टर|वार्ड|गेट)\\.?\\s*(?:(?:no\\.?|number|नंबर)\\s*)?';
+  '(?:\\b(?:pin(?:\\s*code)?|पिन(?:\\s*कोड)?|flat|house|plot|building|(?<!control[\\s-]*)rooms?|sector|floor|block|ward|gate|nh)|फ्लैट|मकान|प्लॉट|कमरा|सेक्टर|वार्ड|गेट)\\.?\\s*(?:(?:no\\.?|number|नंबर)\\s*)?';
+// A street name after the number also makes it an address. "1098 for street children" does not.
+const ROAD =
+  '\\s+(?:(?!(?:for|to|if|on|from|about|and|or|the|of)\\b)[^\\s,.;!?।0-9]+\\s+){0,2}(?:(?:road|rd|street|marg|lane|nagar|colony|avenue)\\b|रोड|मार्ग|गली|नगर|कॉलोनी)';
 // Three to nine digits, never 112 itself (in either script), never a count or an address.
-const SHORT = `(?<!${D})(?<!${PLACE})(?!(?:112|११२)(?!${D}))${D}(?:[\\s-]?${D}){2,8}(?!${D})(?!\\s*${COUNT})`;
+const SHORT = `(?<!${D})(?<!${PLACE})(?!(?:112|११२)(?!${D}))${D}(?:[\\s-]?${D}){2,8}(?!${D})(?!\\s*${COUNT})(?!${ROAD})`;
 const unsafe = [
   /(?:https?:\/\/|www\.)\S+|[^\s@]{1,64}@[^\s@]{1,255}/gi,
   new RegExp(`${D}+(?:\\.${D}+)?\\s*(?:km|kms|kilomet(?:er|re)s?|miles?\\b|किमी|किलोमीटर)`, 'gi'),

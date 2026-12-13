@@ -1,4 +1,4 @@
-// The one Gemini request, built the same way in the browser and in api/analyse.ts.
+// The one Gemini request. api/analyse.ts sends it; the browser shares only the limits and types.
 // Relative imports end in .js because the server function runs as plain Node modules.
 import { analysisSchema } from './live.js';
 import { SYSTEM_PROMPT } from './prompts.js';

@@ -26,6 +26,17 @@ test('a plain denial does not count, but a fire that will not go out does', () =
     expect(redFlags(text).length).toBeGreaterThan(0);
 });
 
+test('other ways of saying someone is not breathing are critical', () => {
+  for (const text of [
+    'he stopped breathing',
+    "she can't breathe",
+    'I cannot breathe',
+    'baby isn’t breathing',
+    'सांस रुक गई',
+  ])
+    expect(redFlags(text)[0]?.level).toBe('critical');
+});
+
 test('a raised answer says which words did it, and injected instructions are flagged', () => {
   const calm = fallbackScenario('all quiet');
   const low = { ...calm, analysis: { ...calm.analysis, urgency: 'low' } };

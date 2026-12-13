@@ -21,6 +21,11 @@ const RULES: Rule[] = [
     categories: ['ambulance'],
     words: [
       'not breathing',
+      'stopped breathing',
+      "(?:can ?(?:no|['’])?t|isn['’]?t) breath(?:e|ing)",
+      'saa?ns (?:ruk|band)',
+      'सांस (?:रुक|बंद)',
+      'साँस (?:रुक|बंद)',
       'unconscious',
       'heart attack',
       'chest pain',

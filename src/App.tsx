@@ -53,7 +53,7 @@ export default function App() {
       </a>
       <Header demo={demo} />
       <main ref={main} id="main" tabIndex={-1} className="focus:outline-none">
-        {/* The tool stays mounted, so ticks, the live result and the key survive switching. */}
+        {/* The tool stays mounted, so ticks and the live result survive switching. */}
         <div hidden={!demo} data-page="demo">
           <Demo selectedId={selectedId} onSelect={selectSample} onLive={setLive} />
           <Report key={live ? 'live' : selectedId} scenario={live ?? scenarioById(selectedId)} />

@@ -161,7 +161,7 @@ export const en = {
     report: {
       eyebrow: 'Pass it on',
       title: 'Report preview',
-      lead: 'Built from your live result, or from the report you picked above.',
+      lead: 'Built from your live result, or from an example report.',
     },
     uses: { eyebrow: 'Situations', title: 'Where it helps', lead: 'Illustrative situations, not real deployments.' },
   },

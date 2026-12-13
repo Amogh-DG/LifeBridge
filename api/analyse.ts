@@ -1,4 +1,4 @@
-// Vercel function for visitors without their own key. The key is read here and never sent to the browser.
+// Vercel function behind every live report. The key is read here and never sent to the browser.
 // It accepts only a report, never a prompt, so it cannot be used as a general Gemini proxy.
 // No report or key is logged or stored; only Google's error status is logged.
 import * as z from 'zod';
