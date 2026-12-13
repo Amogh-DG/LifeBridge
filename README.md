@@ -2,7 +2,7 @@
 
 **Turn a messy emergency report into a draft triage, next steps and a report you can share.**
 
-Built with React, TypeScript, Tailwind CSS and the Gemini API, plus one Vercel function. English and Hindi.
+Built with React, TypeScript, Tailwind CSS and the Gemini API (model: **Gemini 3.8 Flash**, `gemini-3.8-flash`), plus one Vercel function. English and Hindi.
 
 > [!WARNING]
 > **This is a prototype, not an emergency service.** In an emergency, call **112**. AI output can be wrong.

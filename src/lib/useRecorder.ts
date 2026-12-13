@@ -8,8 +8,11 @@ export function useRecorder(onFile: (file: File) => void) {
   const [failed, setFailed] = useState(false);
   const current = useRef<MediaRecorder | null>(null);
   const starting = useRef(false);
+  // Set when the page is left while the browser is still asking for permission.
+  const abandoned = useRef(false);
   const ended = useRef<(file: File | null) => void>(() => {});
   const stop = () => {
+    abandoned.current = starting.current;
     if (current.current?.state === 'recording') current.current.stop();
   };
 
@@ -23,9 +26,15 @@ export function useRecorder(onFile: (file: File) => void) {
 
   const start = async () => {
     starting.current = true;
+    abandoned.current = false;
     setFailed(false);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (abandoned.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        starting.current = false;
+        return;
+      }
       // Low bit rate, so a long note still fits the upload limit.
       const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 32_000 });
       const chunks: Blob[] = [];

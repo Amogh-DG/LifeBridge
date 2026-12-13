@@ -36,9 +36,12 @@ export default function LiveMode({ onResult }: { onResult: (result: Scenario | n
   const [ticks, setTicks] = useState<Record<string, boolean>>({});
   const request = useRef<AbortController | null>(null);
   const speech = useDictation(lang, (said) => write(`${latest.current} ${said}`.trim()));
-  const recorder = useRecorder(setAudio);
-  // A new key empties the file input after a recording is deleted or replaces it.
-  const [uploads, setUploads] = useState(0);
+  // A new key empties the audio file box after a recording replaces or deletes its file.
+  const [audioBox, setAudioBox] = useState(0);
+  const recorder = useRecorder((file) => {
+    setAudio(file);
+    setAudioBox((n) => n + 1);
+  });
   // What produced the result on screen, sent again with any corrections.
   const sent = useRef<Input | null>(null);
   const [version, setVersion] = useState(0);
@@ -107,7 +110,7 @@ export default function LiveMode({ onResult }: { onResult: (result: Scenario | n
         {label}
       </label>
       <input
-        key={uploads}
+        key={id === 'live-audio' ? audioBox : id}
         id={id}
         type="file"
         accept={accept.join(',')}
@@ -174,7 +177,7 @@ export default function LiveMode({ onResult }: { onResult: (result: Scenario | n
           audio={audio}
           onDelete={() => {
             setAudio(null);
-            setUploads(uploads + 1);
+            setAudioBox(audioBox + 1);
           }}
         />
 
@@ -254,6 +257,7 @@ export default function LiveMode({ onResult }: { onResult: (result: Scenario | n
             ticks={ticks}
             onTick={(k, value) => setTicks({ ...ticks, [k]: value })}
             headingId="live-brief-title"
+            onShare={() => onResult(result)}
             headingRef={heading}
           />
         </article>

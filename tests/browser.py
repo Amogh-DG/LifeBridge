@@ -60,6 +60,11 @@ def check(browser):
     expect(report.locator('h3')).to_have_text('Test report')
     expect(report).to_contain_text('AI-generated, not confirmed')
     expect(report).not_to_contain_text('Sample')
+    # Each Share button shows the report of the result it sits on.
+    page.locator('article[aria-labelledby=brief-title] a[href="#report"]').click()
+    expect(report).to_contain_text('Sample output')
+    page.locator('article[aria-labelledby=live-brief-title] a[href="#report"]').click()
+    expect(report.locator('h3')).to_have_text('Test report')
     page.locator('#demo li button[aria-current]').nth(1).click()
     expect(report).to_contain_text('Sample output')
 
@@ -143,10 +148,12 @@ def check_corrections_and_recording(browser):
 
     # Record, play back, delete, record again and send while still recording.
     record = page.get_by_role('button', name='Record a voice note')
+    page.set_input_files('#live-audio', files=[{'name': 'old.mp3', 'mimeType': 'audio/mpeg', 'buffer': b'x'}])
     record.click()
     page.wait_for_timeout(500)
     page.get_by_role('button', name='Stop recording').click()
     expect(page.locator('audio')).to_be_visible()
+    assert page.input_value('#live-audio') == '', 'the old file name stayed'
     page.get_by_role('button', name='Delete audio').click()
     expect(page.locator('audio')).to_have_count(0)
     record.click()
@@ -160,6 +167,19 @@ def check_corrections_and_recording(browser):
     expect(page.locator('#report article')).to_contain_text('Plot 7, River Lane')
     assert sent[1]['confirmed']['locationClues'] == ['Plot 7, River Lane']
     assert not errors, errors
+
+    # Allowing the microphone after leaving the page must not start it.
+    page.evaluate("""() => {
+        const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices)
+        navigator.mediaDevices.getUserMedia = (c) => new Promise((done) => {
+            window.allow = () => real(c).then((s) => { window.stream = s; done(s) })
+        })
+    }""")
+    record.click()
+    page.evaluate("location.hash = '#about'")
+    expect(page.locator('#hero')).to_be_visible()
+    page.evaluate('window.allow()')
+    page.wait_for_function("window.stream && window.stream.getTracks().every((t) => t.readyState === 'ended')")
 
 
 AXE = (ROOT / 'node_modules' / 'axe-core' / 'axe.min.js').read_text(encoding='utf-8')

@@ -171,6 +171,7 @@ export default function Demo({ selectedId, onSelect, onLive }: Props) {
                 setChecked({ ...checked, [scenario.id]: { ...checked[scenario.id], [key]: value } })
               }
               headingId="brief-title"
+              onShare={() => onSelect(scenario.id)}
               headingRef={heading}
               holding={holding}
               bodyKey={`${run}-${holding}`}

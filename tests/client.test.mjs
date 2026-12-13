@@ -71,6 +71,22 @@ test('privacy options hide the place and names everywhere in the report', () => 
   assert(text.includes(en.report.hidden) && !text.includes(en.demo.locationClues));
 });
 
+test('hiding a short name leaves other words whole, in English and Hindi', () => {
+  const a = { ...scenarios[0].analysis, resourceCategories: ['women-helpline'] };
+  const summary = { en: 'Om is coming from home', hi: 'ओम ओमान से आया' };
+  const names = { en: ['Om'], hi: ['ओम'] };
+  const report = (lang) =>
+    toWhatsApp(
+      reportModel({ ...scenarios[0], analysis: { ...a, summary, names } }, en, lang, new Date(0), {
+        location: false,
+        names: true,
+      }),
+    );
+  expect(report('en')).toContain('[hidden] is coming from home');
+  expect(report('en')).toContain('Women Helpline');
+  expect(report('hi')).toContain('[hidden] ओमान से आया');
+});
+
 test('a shared report is labelled and lists 112, in both formats', () => {
   const report = reportModel(scenarios[0], en, 'en', new Date(0));
   for (const text of [toWhatsApp(report), toMarkdown(report)]) {

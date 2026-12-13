@@ -12,23 +12,25 @@ export const contactLines = (s: Scenario, t: typeof en) =>
 
 export type Hide = { location: boolean; names: boolean };
 
-// Replaces each listed phrase, whatever its capitals. Longest first, so a short one cannot leave half behind.
+// Replaces each listed phrase, as whole words and whatever its capitals. Longest first, so a short one cannot leave half behind.
 function redactor(phrases: string[], label: string) {
   const escaped = phrases
     .filter((p) => p.trim())
     .sort((a, b) => b.length - a.length)
     .map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   if (escaped.length === 0) return (text: string) => text;
-  const pattern = new RegExp(escaped.join('|'), 'gi');
+  // Hindi vowel signs are marks, so they count as part of a word too.
+  const inWord = '[\\p{L}\\p{M}\\p{N}]';
+  const pattern = new RegExp(`(?<!${inWord})(?:${escaped.join('|')})(?!${inWord})`, 'giu');
   return (text: string) => text.replace(pattern, label);
 }
 
-// One model, rendered on the page, as WhatsApp text and as Markdown, so the three never differ.
 function observedItems(a: Scenario['analysis'], t: typeof en, lang: 'en' | 'hi') {
   if (a.noMedia) return [t.demo.noMedia];
   return a.observed.length ? a.observed.map((f) => f.text[lang]) : [t.demo.nothingObserved];
 }
 
+// One model, rendered on the page, as WhatsApp text and as Markdown, so the three never differ.
 export function reportModel(
   s: Scenario,
   t: typeof en,

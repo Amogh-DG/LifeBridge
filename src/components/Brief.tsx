@@ -19,6 +19,8 @@ type Props = {
   ticks: Record<string, boolean>;
   onTick: (key: string, value: boolean) => void;
   headingId: string;
+  // Makes this result the one the report shows.
+  onShare: () => void;
   headingRef?: Ref<HTMLHeadingElement>;
   extraAction?: ReactNode;
   below?: ReactNode;
@@ -36,6 +38,7 @@ export default function Brief({
   ticks,
   onTick,
   headingId,
+  onShare,
   headingRef,
   extraAction,
   below,
@@ -115,7 +118,7 @@ export default function Brief({
         <div className="flex shrink-0 flex-wrap gap-2 md:max-w-[320px] md:justify-end">
           {extraAction}
           {/* Sharing happens at the report, where the privacy options are. */}
-          <a href="#report" className={btnSecondary}>
+          <a href="#report" onClick={onShare} className={btnSecondary}>
             <Share2 size={20} aria-hidden="true" />
             {t.demo.share}
           </a>
