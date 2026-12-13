@@ -54,13 +54,19 @@ export async function analyse({ key, text, image, audio }: Input, onStage: (stag
   const categories = Object.keys(book);
 
   onStage(1);
+  // One controller for both the timeout and Cancel: AbortSignal.any is missing before Safari 17.4.
+  const abort = new AbortController();
+  const stop = () => abort.abort();
+  const timer = setTimeout(stop, TIMEOUT_MS);
+  signal.addEventListener('abort', stop);
+  if (signal.aborted) stop();
   let status: number;
   let body: Reply;
   try {
     const response = await fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key.trim() },
-      signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
+      signal: abort.signal,
       referrerPolicy: 'no-referrer',
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
@@ -74,6 +80,9 @@ export async function analyse({ key, text, image, audio }: Input, onStage: (stag
   } catch {
     // Also reached when the key holds characters a header cannot carry.
     throw new LiveError('network');
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener('abort', stop);
   }
   if (status !== 200) {
     const reason = body.error?.details?.find((d) => d.reason)?.reason;

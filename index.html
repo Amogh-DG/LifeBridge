@@ -25,7 +25,12 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the app starts, and if it never does. Replaced by the app. -->
+      <a href="tel:112" class="m-4 block rounded-full bg-critical px-6 py-3 text-center text-sm font-bold text-on-critical">
+        Emergency? Call 112 · <span lang="hi">आपातकाल? 112 पर कॉल करें</span>
+      </a>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

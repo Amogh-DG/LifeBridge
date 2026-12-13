@@ -44,10 +44,15 @@ for (const s of JSON.parse(readFileSync(file, 'utf8'))) {
   }
 }
 // Live answers: unsafe numbers and links are removed, 112 and plain counts stay.
-for (const bad of ['Call 108 now', '1098 helpline', 'Ring 98765 43210', 'see www.example.com', 'it is 4 km away', '108 पर कॉल करें']) {
+for (const bad of ['Call 108 now', '1098 helpline', 'Ring 98765 43210', 'see www.example.com', 'it is 4 km away', '108 पर कॉल करें',
+  'Ambulance: 108', '108 ambulance', 'Contact 100 for police', 'Child line 1098', 'Call 112 or 108', 'पुलिस 100', '+91 98765 43210']) {
   assert(scrub(bad).includes('[removed]'), `not scrubbed: ${bad}`);
 }
-for (const good of ['Call 112 now', '112 पर कॉल करें', 'About 200 people, 10 to 12 children']) assert.equal(scrub(good), good);
+for (const good of ['Call 112 now', '112 पर कॉल करें', 'About 200 people, 10 to 12 children', 'Around 10000 people stranded',
+  'Call the school, 120 children inside', 'Since 13-12-2026', 'Ages 4 5 6 7 8 are inside', 'Telephone pole 250 m away',
+  'Call 112: 300 people are stuck', 'पुलिस को बताएँ कि 150 लोग फँसे हैं']) {
+  assert.equal(scrub(good), good);
+}
 
 const answer = {
   language: 'en', title: 't', transcript: '', incidentType: 'i', urgency: 'high', confidence: 'low', summary: 'Dial 108',

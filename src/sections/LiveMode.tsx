@@ -28,6 +28,12 @@ export default function LiveMode() {
   // Component state only: the key is gone on reload and is never stored or logged.
   const [key, setKey] = useState('');
   const [text, setText] = useState('');
+  // Latest text, readable right after the last dictated phrase arrives.
+  const latest = useRef('');
+  const write = (value: string) => {
+    latest.current = value;
+    setText(value);
+  };
   const [image, setImage] = useState<File | null>(null);
   const [audio, setAudio] = useState<File | null>(null);
   const [stage, setStage] = useState<number | null>(null);
@@ -42,13 +48,16 @@ export default function LiveMode() {
   const heading = useRef<HTMLHeadingElement>(null);
   const busy = stage !== null;
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    // The demo page is only hidden when you leave it, so stop listening on every address change.
+    const stop = () => recognition.current?.stop();
+    addEventListener('hashchange', stop);
+    return () => {
+      removeEventListener('hashchange', stop);
       request.current?.abort();
-      recognition.current?.stop();
-    },
-    [],
-  );
+      stop();
+    };
+  }, []);
   useEffect(() => {
     if (result) heading.current?.focus();
   }, [result]);
@@ -61,7 +70,7 @@ export default function LiveMode() {
     r.onresult = (e) => {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const said = e.results[i];
-        if (said.isFinal) setText((old) => `${old} ${said[0].transcript.trim()}`.trim());
+        if (said.isFinal) write(`${latest.current} ${said[0].transcript.trim()}`.trim());
       }
     };
     r.onerror = () => setMicError(true);
@@ -75,13 +84,25 @@ export default function LiveMode() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
-    recognition.current?.stop();
     const controller = new AbortController();
     request.current = controller;
     setError(null);
     setResult(null);
     try {
-      const answer = await analyse({ key, text, image, audio }, setStage, controller.signal);
+      // The last phrase arrives after stop(), so wait for the end before reading the text.
+      const r = recognition.current;
+      if (listening && r) {
+        setStage(0);
+        await new Promise<void>((done) => {
+          const end = r.onend;
+          r.onend = () => {
+            end();
+            done();
+          };
+          r.stop();
+        });
+      }
+      const answer = await analyse({ key, text: latest.current, image, audio }, setStage, controller.signal);
       setLinked(null);
       setTicks({});
       setResult(answer);
@@ -136,7 +157,7 @@ export default function LiveMode() {
           <label htmlFor="live-text" className="text-sm font-bold">
             {t.live.textLabel}
           </label>
-          <textarea id="live-text" rows={5} value={text} onChange={(e) => setText(e.target.value)} className={`${field} mt-1`} />
+          <textarea id="live-text" rows={5} value={text} onChange={(e) => write(e.target.value)} className={`${field} mt-1`} />
           {SpeechRecognition ? (
             <>
               <button type="button" className={`${btnSecondary} mt-2`} aria-pressed={listening} onClick={dictate}>

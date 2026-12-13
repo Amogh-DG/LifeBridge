@@ -57,17 +57,23 @@ export function conform(schema: Schema, value: unknown, at = 'answer'): unknown 
 }
 
 const D = '[0-9०-९]';
-const CALL = '(?:call|dial|phone|helpline|कॉल|डायल|फ़ोन|फोन|हेल्पलाइन)';
+// Words that make a nearby number look like a contact.
+const CONTACT = '(?:\\b(?:call|dial|phone|helpline|child ?line|contact|ambulance|police|fire|emergency|whatsapp)\\b|कॉल|डायल|फ़ोन|फोन|हेल्पलाइन|चाइल्ड ?लाइन|संपर्क|एम्बुलेंस|पुलिस|दमकल)';
+// Words that make it a count or a measure, so it stays.
+const COUNT = '(?:(?:people|persons?|children|kids|adults|residents|families|homes|houses|students|injured|years?|m|metres?|meters?|feet)\\b|लोग|लोगों|बच्चे|बच्चों|परिवार|घर|घायल|साल|मीटर)';
+// Three to nine digits, never 112 itself and never a count.
+const SHORT = `(?<!${D})(?!112(?!${D}))${D}(?:[\\s-]?${D}){2,8}(?!${D})(?!\\s*${COUNT})`;
 const unsafe = [
   /(?:https?:\/\/|www\.)\S+|\S+@\S+\.\S+/gi,
   new RegExp(`${D}+(?:\\.${D}+)?\\s*(?:km|kms|kilomet(?:er|re)s?|miles?\\b|किमी|किलोमीटर)`, 'gi'),
-  new RegExp(`\\+?${D}(?:[\\s().-]?${D}){4,}`, 'g'),
-  // Short helpline numbers next to a calling word. 112 is the one number allowed.
-  new RegExp(`(?<=${CALL}[^.।0-9०-९]{0,20})(?!112(?!${D}))${D}{3,4}(?!${D})`, 'gi'),
-  new RegExp(`(?<!${D})(?!112(?!${D}))${D}{3,4}(?=[^.।0-9०-९]{0,12}${CALL})`, 'gi'),
+  // A full phone number: a leading + or ten or more digits.
+  new RegExp(`\\+${D}(?:[\\s().-]?${D}){6,}|${D}(?:[\\s().-]?${D}){9,}`, 'g'),
+  // Shorter numbers count as contacts when a contact word is in the same sentence, just before or after.
+  new RegExp(`(?<=${CONTACT}[^.।]{0,20})${SHORT}`, 'gi'),
+  new RegExp(`${SHORT}(?=[^.।]{0,12}${CONTACT})`, 'gi'),
 ];
-// shortcut: pattern based, so a number spelled in words gets through. The prompt covers that case.
-export const scrub = (text: string) => unsafe.reduce((s, re) => s.replace(re, '[removed]'), text);
+// shortcut: pattern based, so a number spelled in words, or with no contact word near it, gets through.
+export const scrub = (text: string) => unsafe.reduce((t, re) => t.replace(re, '[removed]'), text);
 
 type Raw = {
   language: Scenario['lang'];
