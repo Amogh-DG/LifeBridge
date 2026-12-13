@@ -3,10 +3,10 @@
 // Language tags must also match the script of the text they label.
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { contactsIn } from './src/lib/validate.ts';
-import { scrub, toScenario } from './src/lib/live.ts';
+import { contactsIn } from '../src/lib/validate.ts';
+import { scrub, toScenario } from '../src/lib/live.ts';
 
-const book = JSON.parse(readFileSync(new URL('./src/data/contacts.json', import.meta.url), 'utf8'));
+const book = JSON.parse(readFileSync(new URL('../src/data/contacts.json', import.meta.url), 'utf8'));
 for (const [category, list] of Object.entries(book)) {
   for (const c of list) {
     assert(!c.verified || (c.lastVerified && c.sourceUrl !== 'TODO'), `${category}: verified needs sourceUrl and lastVerified`);
@@ -15,7 +15,7 @@ for (const [category, list] of Object.entries(book)) {
 // Unknown categories give no contacts.
 assert.deepEqual(contactsIn(book, ['made-up', 'toString', 'emergency']), [book.emergency[0]]);
 
-const file = process.argv[2] ?? new URL('./src/data/scenarios.json', import.meta.url);
+const file = process.argv[2] ?? new URL('../src/data/scenarios.json', import.meta.url);
 const devanagari = /[ऀ-ॿ]/;
 const latin = /[A-Za-z]/;
 

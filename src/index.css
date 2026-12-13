@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* All values come from design-system/MASTER.md. */
+/* All values come from docs/design-system.md. */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#f7f8f6, #0f161b);

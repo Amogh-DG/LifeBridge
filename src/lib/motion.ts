@@ -1,4 +1,4 @@
-// Shared timing from design-system/MASTER.md section 5. Seconds, for Framer Motion.
+// Shared timing from docs/design-system.md section 5. Seconds, for Framer Motion.
 export const dur = { fast: 0.15, base: 0.2, slow: 0.32 };
 export const easeOut: [number, number, number, number] = [0.2, 0.8, 0.2, 1];
 export const STAGGER = 0.04;
