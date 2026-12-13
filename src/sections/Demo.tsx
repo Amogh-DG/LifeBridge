@@ -1,7 +1,7 @@
 import { useReducedMotion } from 'framer-motion';
 import { ArrowLeft, Check, Play } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Badge, LangTag, UrgencyPill, sourceIcon } from '../components/Badges';
+import { LangTag, UrgencyPill, sourceIcon } from '../components/Badges';
 import Brief from '../components/Brief';
 import Section from '../components/Section';
 import { asReceived, htmlLang, scenarioById, scenarios, type Localized, type Scenario } from '../data/scenarios';
@@ -105,7 +105,7 @@ export default function Demo({ selectedId, onSelect, onLive }: Props) {
   };
 
   return (
-    <Section id="demo" instant page {...t.sections.demo} aside={<Badge>{t.sampleData}</Badge>}>
+    <Section id="demo" instant page {...t.sections.demo}>
       <LiveMode onResult={onLive} />
       <div onKeyDown={onKeyDown}>
         <div className="mt-6 overflow-clip rounded-lg border border-border bg-surface shadow-1 lg:grid lg:grid-cols-[340px_1fr]">
@@ -142,7 +142,6 @@ export default function Demo({ selectedId, onSelect, onLive }: Props) {
                         <span className="mt-2 flex flex-wrap items-center gap-2">
                           <UrgencyPill level={s.analysis.urgency} />
                           <LangTag lang={s.lang} />
-                          <span className="text-xs text-text-muted">{t.demo.sampleRow}</span>
                         </span>
                       </span>
                     </button>

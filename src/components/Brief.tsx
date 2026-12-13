@@ -100,7 +100,6 @@ export default function Brief({
       <p className="flex flex-wrap items-center gap-2 bg-surface-muted px-4 py-3 text-sm md:px-6">
         <Sparkles size={20} aria-hidden="true" />
         <strong>{t.demo.aiBanner}</strong>
-        {!scenario.live && <span className="text-text-muted">· {t.demo.sampleOutput}</span>}
       </p>
 
       <div className="flex flex-col gap-4 border-b border-border p-4 md:px-6">

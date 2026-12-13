@@ -68,7 +68,7 @@ export function reportModel(
     sections: sections
       .filter((x) => x.items.length > 0)
       .map((x) => ({ heading: x.heading, items: x.items.map(clean) })),
-    footer: s.live ? `${t.demo.aiBanner}.` : `${t.demo.aiBanner}. ${t.demo.sampleOutput}.`,
+    footer: `${t.demo.aiBanner}.`,
   };
 }
 export type ReportModel = ReturnType<typeof reportModel>;

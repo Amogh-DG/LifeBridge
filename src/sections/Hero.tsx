@@ -67,7 +67,6 @@ export default function Hero() {
       <figure className="mx-auto mt-6 max-w-[680px] rounded-lg border border-border bg-surface p-4 text-left shadow-1 md:p-6">
         <figcaption className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm font-bold">{t.hero.rawInputs}</span>
-          <Badge>{t.sampleData}</Badge>
         </figcaption>
         <div className="mt-3 grid gap-3 md:grid-cols-[1fr_auto_auto_auto_auto] md:items-stretch md:gap-0">
           <ul className="flex flex-col justify-around gap-3">

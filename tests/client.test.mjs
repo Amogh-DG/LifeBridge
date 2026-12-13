@@ -90,7 +90,7 @@ test('hiding a short name leaves other words whole, in English and Hindi', () =>
 test('a shared report is labelled and lists 112, in both formats', () => {
   const report = reportModel(scenarios[0], en, 'en', new Date(0));
   for (const text of [toWhatsApp(report), toMarkdown(report)]) {
-    assert(text.includes(en.demo.aiBanner) && text.includes(en.demo.sampleOutput) && text.includes('112'));
+    assert(text.includes(en.demo.aiBanner) && text.includes('112'));
     assert(text.includes(en.demo.observed) && text.includes(en.demo.reported));
   }
 });

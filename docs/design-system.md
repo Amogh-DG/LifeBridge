@@ -156,11 +156,11 @@ Bento grid: 1 column (mobile), 6 columns (768), 12 columns (1024). Gap 12 mobile
 - Motion explains a state change. No looping, pulsing, flashing, parallax or bounce.
 - With `prefers-reduced-motion`, remove movement and stagger. Show the final state at once.
 - Critical results and the 112 button never wait on an animation.
-- One looping exception: a spinner with a text label, only for the indeterminate live-mode wait. It is static under reduced motion. Sample analysis uses staged progress steps that do not loop.
+- One looping exception: a spinner with a text label, only for the indeterminate live-mode wait. It is static under reduced motion. The replay uses staged progress steps that do not loop.
 - The hero triage card builds once: connectors draw left to right (`scaleX`), nodes fade up with a 60ms stagger (all seven). It does not loop.
 - Shared values live in `src/lib/motion.ts` and the CSS tokens in `src/index.css`.
 - Sections containing urgency (demo, report) have no scroll reveal.
-- Demo replay: four stages of 300ms (Reading, Understanding, Triage, Matching), then brief cards fade up 40ms apart (delay capped at the 5th). Labelled as a replay of a prepared sample. A critical sample keeps the whole brief visible; only the stage strip runs. Reduced motion skips the stages.
+- Demo replay: four stages of 300ms (Reading, Understanding, Triage, Matching), then brief cards fade up 40ms apart (delay capped at the 5th). Labelled as a replay. A critical sample keeps the whole brief visible; only the stage strip runs. Reduced motion skips the stages.
 - Scenario switch: the brief body fades in (200ms). Critical briefs appear at once. Below 1024, list and brief slide 12px (transform only).
 - Micro-interactions: buttons press to 97%, checkboxes pop on tick, the language indicator slides, linked-source chips grow 5% on hover, the toast rises 8px.
 
@@ -195,7 +195,6 @@ Height at least 28, padding 4 by 12, `text-sm` 500, `--radius-full`. Text may wr
 | AI-generated, not confirmed | `--surface-muted`, `--text`, `Sparkles` icon. On every AI output block |
 | Observed in media | `--surface`, `--border-control`, `Eye` icon |
 | Reported by user | `--surface`, `--border-control`, `User` icon |
-| Sample output | `--surface-muted`, `--text`. On every prepared sample |
 | Verify before use | `--medium-tint`, `--medium-ink`, `CircleAlert` icon |
 
 "Observed in media" and "Reported by user" are also separate titled sections, not only badges.
@@ -245,22 +244,22 @@ Static card, `--surface`, `--radius-lg`, `--shadow-1`. Three columns at 768px an
 2. Gemini step: one box, `--primary-tint` fill, `--primary` border, `Workflow` icon, label "Gemini".
 3. Outputs: four plain rows with icons: Reported facts, Missing information, Next steps, Sourced contacts.
 
-Connectors are 1.5px `--border-control` lines, hidden when stacked. Labelled "Sample data". Nothing animates or loops. This card is the hero's triage preview.
+Connectors are 1.5px `--border-control` lines, hidden when stacked. Nothing animates or loops. This card is the hero's triage preview.
 
 ### Demo: split pane
 
 Container `--surface`, 1px `--border`, `--radius-lg`. No fake window chrome.
 
-**Inbox (left, 360px at 1024px and up).** Heading "Sample reports" and a "Sample data" badge. One row per sample, a `button` in a list:
+**Inbox (left, 360px at 1024px and up).** Heading "Reports". One row per sample, a `button` in a list:
 
 - Source icon, title (`text-sm` 700), two-line excerpt (`text-xs`, `--text-muted`). The excerpt is the only text on the whole site allowed to clamp, because the full text is in the brief. Title, urgency pill and language tag always wrap, never truncate.
 - Urgency pill (icon plus word) and language tag on every row.
-- No timestamps. Each row shows "Sample".
+- No timestamps.
 - Selected row: `--surface-muted` fill, 3px `--primary` left border, `aria-current="true"`.
 
 **Brief (right).** In this order:
 
-1. "AI-generated, not confirmed" banner: full width, `--surface-muted`, `Sparkles` icon, at the top before any content. Prepared samples also show "Sample output".
+1. "AI-generated, not confirmed" banner: full width, `--surface-muted`, `Sparkles` icon, at the top before any content.
 2. Header: report title (`text-lg`), urgency pill, incident type and confidence (a word: Low, Medium or High, never a number or percentage). Actions "Share report" and "Copy contacts", both Secondary. No dispatch, deploy or request actions.
 3. Summary paragraph, then the report as received in a quoted block with its source chip and language tag.
 4. Observed in media: facts with source chips. With no media attached it shows only "No photo or media attached". Never invent observations.
@@ -306,7 +305,7 @@ Every section after the hero uses the same frame: content max width 1040, paddin
 ### Section bodies
 
 - Problem: three cards. Scattered inputs, unclear urgency, unclear who to contact.
-- Demo: eyebrow, heading, intro and the "Sample data" badge above the split pane.
+- Demo: eyebrow, heading, intro above the split pane.
 - How it works: a numbered timeline, not cards and not the hero's three-column pipeline. 40px `--primary` circles joined by a 1.5px `--border-control` line: vertical below 1024, horizontal at 1024 and up.
 - Trust: bento of six cards, 1 column, then 6 (768), then 12 (1024) with spans 7+5, 4+4+4, 12. Claims describe what the build does today. Unbuilt behaviour is written as planned.
 - Where it helps: six compact cards (icon, title, one line), 1, 2 (768), 3 (1024) columns, one "Illustrative" badge per card.
@@ -314,7 +313,7 @@ Every section after the hero uses the same frame: content max width 1040, paddin
 
 ### Report preview
 
-Built from the sample selected in the demo. Order: title, generation time from the device clock (never a written date), urgency, summary, observed, reported, not confirmed, missing information, next 5 minutes, next hour, Do NOT do, contacts, then "AI-generated, not confirmed. Sample output." Actions, all Secondary: "Copy WhatsApp text" (plain text, `*bold*` headings, no emoji), "Copy as Markdown", "Print / Save as PDF" (prints only the report, light colours). Report data goes to the clipboard, share sheet or printer only, never into a URL.
+Built from the sample selected in the demo. Order: title, generation time from the device clock (never a written date), urgency, summary, observed, reported, not confirmed, missing information, next 5 minutes, next hour, Do NOT do, contacts, then "AI-generated, not confirmed." Actions, all Secondary: "Copy WhatsApp text" (plain text, `*bold*` headings, no emoji), "Copy as Markdown", "Print / Save as PDF" (prints only the report, light colours). Report data goes to the clipboard, share sheet or printer only, never into a URL.
 
 ### Toast
 

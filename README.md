@@ -92,7 +92,7 @@ The model reads the report; fixed rules in code decide what the user is shown. T
 - **Voice:** record in the browser, play it back or delete it, or dictate into the text box.
 - **112 call script** in English and Hindi.
 - **Share safely:** WhatsApp text, Markdown or PDF, with options to leave out the location and names.
-- **Four prepared samples**, labelled "Sample output", that work without a key.
+- **Four prepared samples**, written for this demo, that work without a key.
 - **Accessible:** keyboard friendly, light and dark themes, reduced motion support.
 
 ![Front page](docs/screenshot-home.png)

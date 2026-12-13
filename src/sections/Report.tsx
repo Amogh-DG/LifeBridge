@@ -1,7 +1,7 @@
 import { Copy, FileCode, Printer, Share2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Badge, UrgencyPill } from '../components/Badges';
+import { UrgencyPill } from '../components/Badges';
 import CallScript from '../components/CallScript';
 import Section from '../components/Section';
 import Toast from '../components/Toast';
@@ -90,7 +90,6 @@ export default function Report({ scenario }: { scenario: Scenario }) {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <UrgencyPill level={scenario.analysis.urgency} />
-            {!scenario.live && <Badge>{t.sampleData}</Badge>}
           </div>
         </div>
         <div className="mt-4 gap-8 md:columns-2">

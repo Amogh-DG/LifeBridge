@@ -59,14 +59,13 @@ def check(browser):
     report = page.locator('#report article')
     expect(report.locator('h3')).to_have_text('Test report')
     expect(report).to_contain_text('AI-generated, not confirmed')
-    expect(report).not_to_contain_text('Sample')
     # Each Share button shows the report of the result it sits on.
     page.locator('article[aria-labelledby=brief-title] a[href="#report"]').click()
-    expect(report).to_contain_text('Sample output')
+    expect(report.locator('h3')).not_to_have_text('Test report')
     page.locator('article[aria-labelledby=live-brief-title] a[href="#report"]').click()
     expect(report.locator('h3')).to_have_text('Test report')
     page.locator('#demo li button[aria-current]').nth(1).click()
-    expect(report).to_contain_text('Sample output')
+    expect(report.locator('h3')).not_to_have_text('Test report')
 
     page.fill('#live-key', 'test-key')
     for handle, message in (
