@@ -16,7 +16,7 @@ API = '**/generativelanguage.googleapis.com/**'
 
 
 def answer():
-    empty = ('observed', 'reported', 'unverifiedClaims', 'risks', 'peopleAtRisk', 'locationClues', 'missingInfo', 'resourceCategories')
+    empty = ('observed', 'reported', 'unverifiedClaims', 'risks', 'peopleAtRisk', 'locationClues', 'conflicts', 'placeNames', 'personNames', 'missingInfo', 'resourceCategories')
     body = {k: [] for k in empty}
     body.update(language='en', title='Test report', transcript='', incidentType='Flooding', urgency='low', confidence='low',
                 summary='Ambulance: 108', firstAid=False, actions={'next5Minutes': [], 'nextHour': [], 'doNot': []})
@@ -27,15 +27,21 @@ def check(browser):
     page = browser.new_page()
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('console', lambda m: 'Content Security Policy' in m.text and errors.append(m.text))
     call112 = page.locator('a.fixed[href="tel:112"]')
 
+    # The composer is there on arrival; the explainer is a second page.
     page.goto(URL)
     expect(call112).to_be_visible()
+    expect(page.locator('#live-text')).to_be_visible()
+    expect(page.locator('#hero')).to_be_hidden()
+    page.goto(URL + '#about')
+    expect(page.locator('#hero')).to_be_visible()
     page.goto(URL + '#demo')
     expect(call112).to_be_visible()
 
-    submit = page.locator('form button[type=submit]')
-    alert = page.locator('form > p[role=alert]')
+    submit = page.locator('form button[type=submit]', has_text='Analyse')
+    alert = page.locator('form[aria-labelledby=live-title] > p[role=alert]')
     submit.click()
     expect(alert).to_contain_text('Type a report')
     # The preview server has no /api, like a site with no shared key.
@@ -50,6 +56,12 @@ def check(browser):
     expect(page.locator('article[aria-labelledby=live-brief-title]')).to_contain_text('AI-generated, not confirmed')
     assert shared[0].post_data_json == {'text': 'Water is rising'}
     assert 'x-goog-api-key' not in shared[0].headers
+    report = page.locator('#report article')
+    expect(report.locator('h3')).to_have_text('Test report')
+    expect(report).to_contain_text('AI-generated, not confirmed')
+    expect(report).not_to_contain_text('Sample')
+    page.locator('#demo li button[aria-current]').nth(1).click()
+    expect(report).to_contain_text('Sample output')
 
     page.fill('#live-key', 'test-key')
     for handle, message in (
@@ -77,10 +89,114 @@ def check(browser):
     assert page.evaluate('localStorage.length + sessionStorage.length') == 0
     assert not errors, errors
 
+    check_microphone(browser)
+    check_corrections_and_recording(browser)
+    check_accessibility(browser)
+
     # 112 stays on screen without JavaScript.
     plain = browser.new_context(java_script_enabled=False).new_page()
     plain.goto(URL)
     expect(plain.locator('a[href="tel:112"]')).to_be_visible()
+
+
+# Delivers its last phrase only after stop(), like real browsers.
+FAKE_SPEECH = """window.SpeechRecognition = class {
+  start() { window.mic = 'on' }
+  stop() {
+    window.mic = 'off'
+    setTimeout(() => {
+      this.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: 'LASTWORDS' }], { isFinal: true })] })
+      this.onend()
+    }, 50)
+  }
+}"""
+
+
+def check_microphone(browser):
+    context = browser.new_context()
+    context.add_init_script(FAKE_SPEECH)
+    page = context.new_page()
+    sent = []
+    page.route('**/api/analyse', lambda r: (sent.append(r.request.post_data_json), r.fulfill(status=200, content_type='application/json', body=answer())))
+    page.goto(URL + '#demo')
+    speak = page.get_by_role('button', name='Speak the report')
+
+    page.fill('#live-text', 'first words')
+    speak.click()
+    page.locator('form button[type=submit]', has_text='Analyse').click()
+    expect(page.locator('article[aria-labelledby=live-brief-title]')).to_be_visible()
+    assert sent[0]['text'] == 'first words LASTWORDS', sent
+
+    speak.click()
+    page.evaluate("location.hash = '#trust'")
+    page.wait_for_function("window.mic === 'off'")
+
+
+def check_corrections_and_recording(browser):
+    context = browser.new_context(permissions=['microphone'])
+    page = context.new_page()
+    errors = []
+    page.on('console', lambda m: 'Content Security Policy' in m.text and errors.append(m.text))
+    sent = []
+    page.route('**/api/analyse', lambda r: (sent.append(r.request.post_data_json), r.fulfill(status=200, content_type='application/json', body=answer())))
+    page.goto(URL)
+
+    # Record, play back, delete, record again and send while still recording.
+    record = page.get_by_role('button', name='Record a voice note')
+    record.click()
+    page.wait_for_timeout(500)
+    page.get_by_role('button', name='Stop recording').click()
+    expect(page.locator('audio')).to_be_visible()
+    page.get_by_role('button', name='Delete audio').click()
+    expect(page.locator('audio')).to_have_count(0)
+    record.click()
+    page.wait_for_timeout(500)
+    page.locator('form button[type=submit]', has_text='Analyse').click()
+    expect(page.locator('article[aria-labelledby=live-brief-title]')).to_be_visible()
+    assert sent[0]['audio']['mimeType'] == 'audio/webm', sent[0]['audio']['mimeType']
+
+    page.get_by_label('Location clues').fill('Plot 7, River Lane')
+    page.get_by_role('button', name='Update plan').click()
+    expect(page.locator('#report article')).to_contain_text('Plot 7, River Lane')
+    assert sent[1]['confirmed']['locationClues'] == ['Plot 7, River Lane']
+    assert not errors, errors
+
+
+AXE = (ROOT / 'node_modules' / 'axe-core' / 'axe.min.js').read_text(encoding='utf-8')
+AXE_RUN = """async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }))
+  .violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)"""
+
+
+def check_accessibility(browser):
+    problems = []
+    for width in (390, 1440):
+        for scheme in ('light', 'dark'):
+            # Reduced motion, so nothing is measured half faded in.
+            page = browser.new_page(viewport={'width': width, 'height': 900}, color_scheme=scheme, reduced_motion='reduce')
+            page.route('**/api/analyse', lambda r: r.fulfill(status=200, content_type='application/json', body=answer()))
+            page.goto(URL)
+            page.evaluate(AXE)
+            for name in ('home', 'live result', 'hindi', 'about'):
+                if name == 'live result':
+                    page.fill('#live-text', 'Water is rising')
+                    page.locator('form button[type=submit]', has_text='Analyse').click()
+                    expect(page.locator('#live-brief-title')).to_be_visible()
+                elif name == 'hindi':
+                    page.locator('button[lang=hi]').click()
+                elif name == 'about':
+                    page.evaluate("location.hash = '#about'")
+                    # Cards appear as they scroll into view.
+                    for y in range(0, 8000, 500):
+                        page.mouse.wheel(0, 500)
+                        page.wait_for_timeout(40)
+                page.wait_for_timeout(600)
+                where = f'{name} {width}px {scheme}'
+                problems += [f'{where}: {v}' for v in page.evaluate(AXE_RUN)]
+                wide = page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
+                if wide > 0:
+                    problems.append(f'{where}: scrolls sideways by {wide}px')
+            page.close()
+    assert not problems, '\n'.join(problems)
 
 
 def main():
@@ -95,7 +211,7 @@ def main():
             except OSError:
                 time.sleep(0.2)
         with sync_playwright() as p:
-            browser = p.chromium.launch()
+            browser = p.chromium.launch(args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
             check(browser)
             browser.close()
         print('browser checks ok')

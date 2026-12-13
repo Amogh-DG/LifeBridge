@@ -5,7 +5,15 @@ import { useLang } from '../i18n';
 
 const pill = 'inline-flex min-h-7 items-center gap-1.5 rounded-full px-3 text-sm font-medium';
 
-export function Badge({ icon: Icon, children, className = 'bg-surface-muted text-text' }: { icon?: LucideIcon; children: ReactNode; className?: string }) {
+export function Badge({
+  icon: Icon,
+  children,
+  className = 'bg-surface-muted text-text',
+}: {
+  icon?: LucideIcon;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <span className={`${pill} ${className}`}>
       {Icon && <Icon size={16} aria-hidden="true" />}
@@ -25,7 +33,9 @@ export function UrgencyPill({ level }: { level: Urgency }) {
   const { t } = useLang();
   const { icon: Icon, className } = urgencyStyle[level];
   return (
-    <span className={`inline-flex min-h-7 items-center gap-1.5 rounded-sm border-2 px-2 text-sm font-bold ${className}`}>
+    <span
+      className={`inline-flex min-h-7 items-center gap-1.5 rounded-sm border-2 px-2 text-sm font-bold ${className}`}
+    >
       <Icon size={16} aria-hidden="true" />
       {t.urgency[level]}
     </span>
@@ -35,7 +45,17 @@ export function UrgencyPill({ level }: { level: Urgency }) {
 export const sourceIcon: Record<Source, LucideIcon> = { text: MessageSquare, voice: Mic, screenshot: Image };
 
 // With onToggle the chip is a button that links its fact to the report text.
-export function SourceChip({ source, pressed, onToggle, label }: { source: Source; pressed?: boolean; onToggle?: () => void; label?: string }) {
+export function SourceChip({
+  source,
+  pressed,
+  onToggle,
+  label,
+}: {
+  source: Source;
+  pressed?: boolean;
+  onToggle?: () => void;
+  label?: string;
+}) {
   const { t } = useLang();
   const Icon = sourceIcon[source];
   const chip = `inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${pressed ? 'bg-primary-tint text-primary underline decoration-2 underline-offset-4' : 'bg-surface-muted text-text-muted'}`;
@@ -47,8 +67,16 @@ export function SourceChip({ source, pressed, onToggle, label }: { source: Sourc
   );
   if (!onToggle) return <span className={`${chip} align-middle`}>{body}</span>;
   return (
-    <button type="button" aria-pressed={!!pressed} aria-label={label} onClick={onToggle} className="inline-flex min-h-11 min-w-11 cursor-pointer items-center align-middle">
+    <button
+      type="button"
+      aria-pressed={!!pressed}
+
+      onClick={onToggle}
+      className="inline-flex min-h-11 min-w-11 cursor-pointer items-center align-middle"
+    >
       <span className={`${chip} grow border border-border-control`}>{body}</span>
+      {/* Added after the visible word, so the spoken name starts with what is on screen. */}
+      <span className="sr-only">{label}</span>
     </button>
   );
 }
@@ -56,11 +84,9 @@ export function SourceChip({ source, pressed, onToggle, label }: { source: Sourc
 export function LangTag({ lang }: { lang: ReportLang }) {
   const { t } = useLang();
   return (
-    <span
-      aria-label={t.reportLang[lang].name}
-      className="inline-flex items-center rounded-sm border border-border-control bg-surface px-1.5 text-xs font-bold text-text"
-    >
-      {t.reportLang[lang].short}
+    <span className="inline-flex items-center rounded-sm border border-border-control bg-surface px-1.5 text-xs font-bold text-text">
+      <span aria-hidden="true">{t.reportLang[lang].short}</span>
+      <span className="sr-only">{t.reportLang[lang].name}</span>
     </span>
   );
 }

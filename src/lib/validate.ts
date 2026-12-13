@@ -7,9 +7,8 @@ export type Contact = {
 };
 export type ContactBook = Record<string, Contact[]>;
 
-// TODO placeholders are hidden until the owner fills them in.
-const real = (c: Contact) => c.phone !== 'TODO';
-
-// Unknown categories are dropped.
-export const contactsIn = (book: ContactBook, categories: string[]) =>
-  [...new Set(categories)].flatMap((cat) => (Object.hasOwn(book, cat) ? book[cat].filter(real) : []));
+// Unknown categories are dropped. A number listed under two categories appears once.
+export const contactsIn = (book: ContactBook, categories: string[]) => {
+  const found = categories.flatMap((cat) => (Object.hasOwn(book, cat) ? book[cat] : []));
+  return found.filter((c, i) => found.findIndex((other) => other.phone === c.phone) === i);
+};

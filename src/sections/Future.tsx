@@ -16,7 +16,11 @@ export default function Future() {
         {t.future.items.map((item, i) => {
           const Icon = icons[i];
           return (
-            <motion.li key={item} {...popIn(i, reduce)} className="flex gap-3 rounded-lg border border-dashed border-border-control p-4 text-sm">
+            <motion.li
+              key={item}
+              {...popIn(i, reduce)}
+              className="flex gap-3 rounded-lg border border-dashed border-border-control p-4 text-sm"
+            >
               <Icon size={24} className="shrink-0 text-text-muted" aria-hidden="true" />
               {item}
             </motion.li>

@@ -7,7 +7,7 @@ import Tooltip from './Tooltip';
 import ThemeToggle from './ThemeToggle';
 
 // Only sections that exist on the page. Add each id here when its section is built.
-const sections = ['problem', 'demo', 'how', 'trust', 'report', 'future'] as const;
+const sections = ['demo', 'report', 'problem', 'how', 'trust', 'future'] as const;
 
 export default function Header() {
   const { t } = useLang();
@@ -32,7 +32,10 @@ export default function Header() {
   return (
     <header className="border-b border-border bg-surface" onKeyDown={(e) => open && e.key === 'Escape' && close()}>
       <div className={`${container} flex h-14 items-center gap-2 md:gap-3 lg:gap-4`}>
-        <a href="#hero" className="flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap font-display text-base font-bold md:text-lg">
+        <a
+          href="#demo"
+          className="flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap font-display text-base font-bold md:text-lg"
+        >
           <LifeBuoy size={24} className="text-primary" aria-hidden="true" />
           {t.appName}
         </a>
@@ -64,11 +67,7 @@ export default function Header() {
         </div>
       </div>
       {open && (
-        <nav
-          id="sections-menu"
-          aria-label={t.navLabel}
-          className="border-t border-border lg:hidden"
-        >
+        <nav id="sections-menu" aria-label={t.navLabel} className="border-t border-border lg:hidden">
           <div className={`${container} flex flex-col py-2`}>
             {links('flex min-h-12 items-center border-b border-border text-base')}
             <div className="my-3">

@@ -4,14 +4,15 @@ type Props = { text: string; quotes: string[]; linked: number | null; onToggle: 
 export default function ReportText({ text, quotes, linked, onToggle }: Props) {
   const found = quotes.map((quote, i) => ({ quote, i, at: text.indexOf(quote) })).sort((a, b) => a.at - b.at);
   // Empty, missing or overlapping quotes (possible in a live answer) are not linked.
-  let free = 0;
-  const parts = found.filter(({ quote, at }) => quote && at >= free && (free = at + quote.length) > 0);
-  let end = 0;
+  const endOf = (part?: (typeof found)[number]) => (part ? part.at + part.quote.length : 0);
+  const parts = found.reduce<typeof found>(
+    (kept, part) => (part.quote && part.at >= endOf(kept[kept.length - 1]) ? [...kept, part] : kept),
+    [],
+  );
   return (
     <>
-      {parts.map(({ quote, i, at }) => {
-        const before = text.slice(end, at);
-        end = at + quote.length;
+      {parts.map(({ quote, i, at }, n) => {
+        const before = text.slice(endOf(parts[n - 1]), at);
         return (
           <span key={i}>
             {before}
@@ -32,7 +33,7 @@ export default function ReportText({ text, quotes, linked, onToggle }: Props) {
           </span>
         );
       })}
-      {text.slice(end)}
+      {text.slice(endOf(parts[parts.length - 1]))}
     </>
   );
 }

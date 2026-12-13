@@ -11,7 +11,10 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, { 
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <a href="tel:112" className="m-4 block rounded-full bg-critical px-6 py-3 text-center text-sm font-bold text-on-critical">
+      <a
+        href="tel:112"
+        className="m-4 block rounded-full bg-critical px-6 py-3 text-center text-sm font-bold text-on-critical"
+      >
         {en.call112} · <span lang="hi">{hi.call112}</span>
       </a>
     );

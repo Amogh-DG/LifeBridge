@@ -1,8 +1,11 @@
 {
-  "emergency": [{ "name": "112", "phone": "112", "sourceUrl": "TODO", "lastVerified": null, "verified": false }],
-  "ambulance": [{ "name": "TODO", "phone": "TODO", "sourceUrl": "TODO", "lastVerified": null, "verified": false }],
-  "police": [{ "name": "TODO", "phone": "TODO", "sourceUrl": "TODO", "lastVerified": null, "verified": false }],
-  "child-helpline": [{ "name": "TODO", "phone": "TODO", "sourceUrl": "TODO", "lastVerified": null, "verified": false }],
-  "disaster-response": [{ "name": "TODO", "phone": "TODO", "sourceUrl": "TODO", "lastVerified": null, "verified": false }],
-  "food-relief": [{ "name": "TODO", "phone": "TODO", "sourceUrl": "TODO", "lastVerified": null, "verified": false }]
+  "emergency": [{"name": "Emergency Response Support System", "phone": "112", "sourceUrl": "https://112.gov.in/about", "lastVerified": "2026-12-13", "verified": true}],
+  "ambulance": [{"name": "Emergency Response Support System", "phone": "112", "sourceUrl": "https://112.gov.in/about", "lastVerified": "2026-12-13", "verified": true}],
+  "police": [{"name": "Emergency Response Support System", "phone": "112", "sourceUrl": "https://112.gov.in/about", "lastVerified": "2026-12-13", "verified": true}],
+  "disaster-response": [{"name": "Emergency Response Support System", "phone": "112", "sourceUrl": "https://112.gov.in/about", "lastVerified": "2026-12-13", "verified": true}],
+  "child-helpline": [{"name": "Child Helpline", "phone": "1098", "sourceUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1933794&reg=3&lang=2", "lastVerified": "2026-12-13", "verified": true}],
+  "women-helpline": [{"name": "Women Helpline", "phone": "181", "sourceUrl": "https://wcd.gov.in/women/help", "lastVerified": "2026-12-13", "verified": true}],
+  "cyber-crime": [{"name": "Cyber Fraud Helpline", "phone": "1930", "sourceUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1814120&reg=48&lang=2", "lastVerified": "2026-12-13", "verified": true}],
+  "mental-health": [{"name": "Tele-MANAS mental health", "phone": "14416", "sourceUrl": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1866498&reg=48&lang=2", "lastVerified": "2026-12-13", "verified": true}],
+  "food-relief": []
 }

@@ -16,7 +16,11 @@ export default function LangToggle() {
           className={`relative min-h-11 min-w-11 cursor-pointer px-2 text-sm font-bold first:rounded-l-[10px] last:rounded-r-[10px] ${lang === code ? 'text-on-primary' : 'bg-surface text-text hover:bg-surface-muted'}`}
         >
           {lang === code && (
-            <motion.span layoutId="lang-indicator" transition={{ duration: dur.base, ease: easeOut }} className="absolute inset-0 rounded-[inherit] bg-primary" />
+            <motion.span
+              layoutId="lang-indicator"
+              transition={{ duration: dur.base, ease: easeOut }}
+              className="absolute inset-0 rounded-[inherit] bg-primary"
+            />
           )}
           <span className="relative">{t.langNames[code]}</span>
         </button>

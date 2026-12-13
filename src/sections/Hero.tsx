@@ -25,7 +25,14 @@ function Connector({ from, to, delay }: { from: number[]; to: number[]; delay: n
       aria-hidden="true"
     >
       {paths.map((d) => (
-        <path key={d} d={d} fill="none" stroke="var(--border-control)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+        <path
+          key={d}
+          d={d}
+          fill="none"
+          stroke="var(--border-control)"
+          strokeWidth={1.5}
+          vectorEffect="non-scaling-stroke"
+        />
       ))}
     </motion.svg>
   );
@@ -39,7 +46,11 @@ export default function Hero() {
   const node = (i: number) => fadeUp(i * HERO_STAGGER, reduce);
   return (
     <section id="hero" aria-labelledby="hero-title" className={`${container} py-8 text-center`}>
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur.slow, ease: easeOut }}>
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: dur.slow, ease: easeOut }}
+      >
         <Badge icon={Workflow} className="border border-border bg-surface text-text-muted">
           {t.hero.badge}
         </Badge>
@@ -86,7 +97,11 @@ export default function Hero() {
             {t.hero.outputs.map((label, i) => {
               const Icon = outputIcons[i];
               return (
-                <motion.li key={label} {...node(5 + i)} className="flex min-h-9 items-center gap-2 rounded-sm border border-border px-3 text-xs font-medium">
+                <motion.li
+                  key={label}
+                  {...node(5 + i)}
+                  className="flex min-h-9 items-center gap-2 rounded-sm border border-border px-3 text-xs font-medium"
+                >
                   <Icon size={16} className="shrink-0 text-text-muted" aria-hidden="true" />
                   {label}
                 </motion.li>

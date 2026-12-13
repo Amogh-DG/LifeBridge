@@ -1,0 +1,1 @@
+{ "threshold": 2, "reporters": ["console"], "ignore": ["**/i18n/**", "**/data/**"] }

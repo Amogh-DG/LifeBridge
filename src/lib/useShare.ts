@@ -23,7 +23,7 @@ export function useShare() {
       await navigator.share({ title, text });
       setStatus(t.demo.shared);
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') await copy(text);
+      if (!(e instanceof Error && e.name === 'AbortError')) await copy(text);
     }
   };
   return { status, setStatus, copy, share };

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Call112 from './components/Call112';
 import Header from './components/Header';
-import { scenarios } from './data/scenarios';
+import { firstScenario, scenarioById, type Scenario } from './data/scenarios';
 import { useLang } from './i18n';
 import Demo from './sections/Demo';
 import Future from './sections/Future';
@@ -9,14 +9,21 @@ import Hero from './sections/Hero';
 import { ClosingCta, Footer, HowItWorks, Problem, Trust, WhereItHelps } from './sections/Landing';
 import Report from './sections/Report';
 
-// The demo and its report live on their own page, chosen by the URL hash.
-const onDemoPage = (hash: string) => hash === '#demo' || hash === '#report';
+// The tool is the front page. The explainer is a second page, chosen by the URL hash.
+const explainer = ['#about', '#hero', '#problem', '#how', '#trust', '#uses', '#future', '#cta'];
+const onAboutPage = (hash: string) => explainer.includes(hash);
 
 export default function App() {
   const { t } = useLang();
   // Shared so the report preview follows the sample picked in the demo.
-  const [selectedId, setSelectedId] = useState(scenarios[0].id);
-  const [demo, setDemo] = useState(() => onDemoPage(location.hash));
+  const [selectedId, setSelectedId] = useState(firstScenario.id);
+  // A live result takes over the report until a sample is picked again.
+  const [live, setLive] = useState<Scenario | null>(null);
+  const selectSample = (id: string) => {
+    setSelectedId(id);
+    setLive(null);
+  };
+  const [about, setAbout] = useState(() => onAboutPage(location.hash));
   const main = useRef<HTMLElement>(null);
   const navigated = useRef(false);
   useEffect(() => {
@@ -24,7 +31,7 @@ export default function App() {
       // The skip link stays on the current page.
       if (location.hash === '#main') return;
       navigated.current = true;
-      setDemo(onDemoPage(location.hash));
+      setAbout(onAboutPage(location.hash));
     };
     addEventListener('hashchange', change);
     return () => removeEventListener('hashchange', change);
@@ -36,7 +43,7 @@ export default function App() {
     const target = location.hash === '#demo' ? null : document.getElementById(location.hash.slice(1));
     if (target) target.scrollIntoView();
     else scrollTo({ top: 0, behavior: 'instant' });
-  }, [demo]);
+  }, [about]);
 
   return (
     <>
@@ -46,7 +53,11 @@ export default function App() {
       <Header />
       <main ref={main} id="main" tabIndex={-1} className="focus:outline-none">
         {/* Both pages stay mounted, so ticks, the live result and the key survive switching. */}
-        <div hidden={demo}>
+        <div hidden={about} data-page="demo">
+          <Demo selectedId={selectedId} onSelect={selectSample} onLive={setLive} />
+          <Report key={live ? 'live' : selectedId} scenario={live ?? scenarioById(selectedId)} />
+        </div>
+        <div hidden={!about}>
           <Hero />
           <Problem />
           <HowItWorks />
@@ -54,10 +65,6 @@ export default function App() {
           <WhereItHelps />
           <Future />
           <ClosingCta />
-        </div>
-        <div hidden={!demo} data-page="demo">
-          <Demo selectedId={selectedId} onSelect={setSelectedId} />
-          <Report selectedId={selectedId} />
         </div>
       </main>
       <Footer />
