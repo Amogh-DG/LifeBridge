@@ -146,7 +146,7 @@ Bento grid: 1 column (mobile), 6 columns (768), 12 columns (1024). Gap 12 mobile
 
 | Token | Value | Use |
 |---|---|---|
-| `--dur-fast` | 120ms | Press, hover |
+| `--dur-fast` | 150ms | Press, hover |
 | `--dur-base` | 200ms | Expand, toggle, fade |
 | `--dur-slow` | 320ms | Section or result reveal |
 | `--ease-out` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | Entering |
@@ -157,7 +157,12 @@ Bento grid: 1 column (mobile), 6 columns (768), 12 columns (1024). Gap 12 mobile
 - With `prefers-reduced-motion`, remove movement and stagger. Show the final state at once.
 - Critical results and the 112 button never wait on an animation.
 - One looping exception: a spinner with a text label, only for the indeterminate live-mode wait. It is static under reduced motion. Sample analysis uses staged progress steps that do not loop.
-- The hero shows a static triage-card preview. It does not loop.
+- The hero triage card builds once: connectors draw left to right (`scaleX`), nodes fade up with a 60ms stagger (all seven). It does not loop.
+- Shared values live in `src/lib/motion.ts` and the CSS tokens in `src/index.css`.
+- Sections containing urgency (demo, report) have no scroll reveal.
+- Demo replay: four stages of 300ms (Reading, Understanding, Triage, Matching), then brief cards fade up 40ms apart (delay capped at the 5th). Labelled as a replay of a prepared sample. A critical sample keeps the whole brief visible; only the stage strip runs. Reduced motion skips the stages.
+- Scenario switch: the brief body fades in (200ms). Critical briefs appear at once. Below 1024, list and brief slide 12px (transform only).
+- Micro-interactions: buttons press to 97%, checkboxes pop on tick, the language indicator slides, linked-source chips grow 5% on hover, the toast rises 8px.
 
 ## 6. Components
 

@@ -1,4 +1,6 @@
+import { motion } from 'framer-motion';
 import { useLang } from '../i18n';
+import { dur, easeOut } from '../lib/motion';
 
 export default function LangToggle() {
   const { t, lang, setLang } = useLang();
@@ -11,9 +13,12 @@ export default function LangToggle() {
           lang={code}
           aria-pressed={lang === code}
           onClick={() => setLang(code)}
-          className={`min-h-11 min-w-11 cursor-pointer px-2 text-sm font-bold first:rounded-l-[10px] last:rounded-r-[10px] ${lang === code ? 'bg-primary text-on-primary' : 'bg-surface text-text hover:bg-surface-muted'}`}
+          className={`relative min-h-11 min-w-11 cursor-pointer px-2 text-sm font-bold first:rounded-l-[10px] last:rounded-r-[10px] ${lang === code ? 'text-on-primary' : 'bg-surface text-text hover:bg-surface-muted'}`}
         >
-          {t.langNames[code]}
+          {lang === code && (
+            <motion.span layoutId="lang-indicator" transition={{ duration: dur.base, ease: easeOut }} className="absolute inset-0 rounded-[inherit] bg-primary" />
+          )}
+          <span className="relative">{t.langNames[code]}</span>
         </button>
       ))}
     </div>

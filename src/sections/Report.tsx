@@ -17,7 +17,7 @@ export default function Report({ selectedId }: { selectedId: string }) {
   const at = useMemo(() => new Date(), [selectedId]);
   const report = reportModel(sample, t, lang, at);
   return (
-    <Section id="report" title={t.sections.report.title} lead={t.sections.report.lead}>
+    <Section id="report" instant title={t.sections.report.title} lead={t.sections.report.lead}>
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap print:hidden">
         <button type="button" className={btnSecondary} onClick={() => copy(toWhatsApp(report))}>
           <Copy size={20} aria-hidden="true" />

@@ -1,19 +1,20 @@
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
+import { dur, easeOut } from '../lib/motion';
 import { container } from '../lib/styles';
 
-type Props = { id: string; title: string; lead?: string; eyebrow?: string; aside?: ReactNode; center?: boolean; children: ReactNode };
+type Props = { id: string; title: string; lead?: string; eyebrow?: string; aside?: ReactNode; center?: boolean; instant?: boolean; children: ReactNode };
 
 // Shared frame for every section after the hero. Fades in once; no movement.
-export default function Section({ id, title, lead, eyebrow, aside, center, children }: Props) {
+export default function Section({ id, title, lead, eyebrow, aside, center, instant, children }: Props) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={`${container} py-8 md:py-12 ${center ? 'text-center' : ''}`}>
       <motion.div
         className="print:!opacity-100"
-        initial={{ opacity: 0 }}
+        initial={instant ? false : { opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true }}
-        transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}
+        transition={{ duration: dur.slow, ease: easeOut }}
       >
         <div className={`flex flex-wrap items-end justify-between gap-3 print:hidden ${center ? '!justify-center' : ''}`}>
           <div>

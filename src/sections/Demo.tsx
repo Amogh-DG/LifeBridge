@@ -1,4 +1,5 @@
-import { ArrowLeft, Ban, CircleAlert, CircleHelp, Copy, Languages, Share2, Sparkles, X } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowLeft, Ban, Check, CircleAlert, CircleHelp, Copy, Languages, Play, Share2, Sparkles, X } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Badge, LangTag, SourceChip, UrgencyPill, sourceIcon } from '../components/Badges';
 import ReportText from '../components/ReportText';
@@ -6,6 +7,7 @@ import Section from '../components/Section';
 import Toast from '../components/Toast';
 import { asReceived, htmlLang, originalKey, scenarios, type Localized } from '../data/scenarios';
 import { useLang } from '../i18n';
+import { STAGE_MS, STAGGER, dur, easeOut, fadeUp } from '../lib/motion';
 import { contactLines, contactsFor, reportModel, toWhatsApp } from '../lib/report';
 import { btnSecondary } from '../lib/styles';
 import { useShare } from '../lib/useShare';
@@ -27,6 +29,26 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
   const ticks = checked[scenario.id] ?? {};
   const l = (x: Localized) => x[lang];
   const shownContacts = contactsFor(scenario);
+  const reduce = useReducedMotion();
+  const critical = a.urgency === 'critical';
+  // Replay: stage 0 to 3 while running, 4 when done, null if never replayed.
+  const [stage, setStage] = useState<number | null>(null);
+  const [run, setRun] = useState(0);
+  const running = stage !== null && stage < t.demo.stages.length;
+  // Critical briefs are never held back.
+  const holding = running && !critical;
+  const replayed = run > 0 && !critical;
+  const card = (i: number) => ({ ...fadeUp(Math.min(i, 4) * STAGGER, reduce), ...(replayed ? {} : { initial: false as const }) });
+  const replay = () => {
+    setRun(run + 1);
+    setLinked(null);
+    setStage(reduce ? t.demo.stages.length : 0);
+  };
+  useEffect(() => {
+    if (!running) return;
+    const id = setTimeout(() => setStage(stage + 1), STAGE_MS);
+    return () => clearTimeout(id);
+  }, [running, stage]);
   const original = originalKey(scenario.lang);
   const gloss = original === 'hi' ? 'en' : original === 'mixed' ? lang : lang === 'hi' ? 'hi' : null;
   const toggleLink = (i: number) => setLinked(linked === i ? null : i);
@@ -60,6 +82,8 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
     onSelect(id);
     setStatus('');
     setLinked(null);
+    setStage(null);
+    setRun(0);
     if (window.matchMedia('(max-width: 1023px)').matches) {
       moved.current = true;
       setOpen(true);
@@ -92,10 +116,10 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
   );
 
   return (
-    <Section id="demo" {...t.sections.demo} aside={<Badge>{t.sampleData}</Badge>}>
+    <Section id="demo" instant {...t.sections.demo} aside={<Badge>{t.sampleData}</Badge>}>
       <div onKeyDown={onKeyDown}>
       <div className="overflow-clip rounded-lg border border-border bg-surface shadow-1 lg:grid lg:grid-cols-[340px_1fr]">
-        <div className={`border-border lg:sticky lg:top-0 lg:block lg:self-start lg:border-r ${open ? 'hidden' : ''}`}>
+        <div className={`border-border lg:sticky lg:top-0 lg:block lg:self-start lg:border-r ${open ? 'hidden' : moved.current ? 'slide-back' : ''}`}>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-4">
             <h3 className="font-display text-lg font-bold">{t.demo.inboxTitle}</h3>
           </div>
@@ -138,7 +162,7 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
           </ul>
         </div>
 
-        <article aria-labelledby="brief-title" className={`min-w-0 lg:block ${open ? '' : 'hidden'}`}>
+        <article aria-labelledby="brief-title" className={`min-w-0 lg:block ${!open ? 'hidden' : critical ? '' : 'slide-forward'}`}>
           {open && (
             <div className="border-b border-border p-4 lg:hidden">
               <button
@@ -169,7 +193,11 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
                 {t.demo.incident}: {l(a.incidentType)} · {t.demo.confidence}: {t.demo.confidenceLevel[a.confidence]}
               </p>
             </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
+            <div className="flex shrink-0 flex-wrap gap-2 md:max-w-[320px] md:justify-end">
+              <button type="button" className={btnSecondary} onClick={replay} disabled={running}>
+                <Play size={20} aria-hidden="true" />
+                {t.demo.replay}
+              </button>
               <button type="button" className={btnSecondary} onClick={() => share(l(scenario.title), toWhatsApp(reportModel(scenario, t, lang, new Date())))}>
                 <Share2 size={20} aria-hidden="true" />
                 {t.demo.share}
@@ -181,8 +209,33 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
             </div>
           </div>
 
-          <div className="flex flex-col gap-6 p-4 md:px-6">
-            <section>
+          {stage !== null && (
+            <div className="border-b border-border px-4 py-3 md:px-6">
+              <ol className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                {t.demo.stages.map((name, i) => (
+                  <li key={name} className={`flex items-center gap-1.5 ${i <= stage ? 'font-bold text-text' : 'text-text-muted'}`}>
+                    {i < stage ? <Check size={16} className="text-primary" aria-hidden="true" /> : <span aria-hidden="true" className={`size-4 rounded-full border-2 ${i === stage ? 'border-primary' : 'border-border-control'}`} />}
+                    {name}
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-1 text-xs text-text-muted">{t.demo.replayNote}</p>
+            </div>
+          )}
+          {/* Announced at once; it never waits for an animation. */}
+          <p role="status" className="sr-only">
+            {stage === null ? '' : running ? t.demo.stages[stage] : t.demo.replayDone}
+          </p>
+
+          {!holding && (
+          <motion.div
+            key={`${scenario.id}-${run}`}
+            initial={critical || replayed ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: dur.base, ease: easeOut }}
+            className="flex flex-col gap-6 p-4 md:px-6"
+          >
+            <motion.section {...card(0)}>
               <p className="text-sm">{l(a.summary)}</p>
               <figure className="mt-3 border-l-[3px] border-border-control pl-3">
                 <figcaption className="flex flex-wrap items-center gap-2 text-xs font-bold text-text-muted">
@@ -210,9 +263,9 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
                   </>
                 )}
               </figure>
-            </section>
+            </motion.section>
 
-            <section>
+            <motion.section {...card(1)}>
               <h4 className={sectionTitle}>{t.demo.observed}</h4>
               {a.noMedia ? (
                 <p className="mt-2 text-sm text-text-muted">{t.demo.noMedia}</p>
@@ -225,9 +278,9 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
                   ))}
                 </ul>
               )}
-            </section>
+            </motion.section>
 
-            <section>
+            <motion.section {...card(2)}>
               <h4 className={sectionTitle}>{t.demo.reported}</h4>
               <ul className="mt-2 list-disc space-y-2 pl-5 text-sm">
                 {a.reported.map((f, i) => (
@@ -237,10 +290,10 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
                   </li>
                 ))}
               </ul>
-            </section>
+            </motion.section>
 
             {a.unverifiedClaims.length > 0 && (
-              <section>
+              <motion.section {...card(3)}>
                 <h4 className={sectionTitle}>{t.demo.unverified}</h4>
                 <div className="mt-2 flex gap-2 rounded-sm bg-surface-muted p-3 text-sm">
                   <CircleHelp size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -250,10 +303,10 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
                     ))}
                   </ul>
                 </div>
-              </section>
+              </motion.section>
             )}
 
-            <section>
+            <motion.section {...card(4)}>
               <h4 className={sectionTitle}>{t.demo.missing}</h4>
               <div className="mt-2 flex gap-2 rounded-sm border-2 border-medium bg-medium-tint p-3 text-sm text-medium-ink">
                 <CircleAlert size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -263,9 +316,9 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
                   ))}
                 </ul>
               </div>
-            </section>
+            </motion.section>
 
-            <div className="grid gap-3 md:grid-cols-3">
+            <motion.div {...card(4)} className="grid gap-3 md:grid-cols-3">
               {(
                 [
                   [t.demo.risks, a.risks],
@@ -282,9 +335,9 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
                   </ul>
                 </section>
               ))}
-            </div>
+            </motion.div>
 
-            <section>
+            <motion.section {...card(4)}>
               <div className="flex flex-wrap items-baseline gap-x-3">
                 <h4 className={sectionTitle}>{t.demo.nextSteps}</h4>
                 <span className="text-xs text-text-muted">{t.demo.notSaved}</span>
@@ -299,9 +352,9 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
                 {steps('next5Minutes', t.demo.next5Minutes)}
                 {steps('nextHour', t.demo.nextHour)}
               </div>
-            </section>
+            </motion.section>
 
-            <section className="rounded-sm border border-l-4 border-border border-l-caution bg-surface p-4">
+            <motion.section {...card(4)} className="rounded-sm border border-l-4 border-border border-l-caution bg-surface p-4">
               <h4 className={`${sectionTitle} flex items-center gap-2 text-caution`}>
                 <Ban size={20} aria-hidden="true" />
                 {t.demo.doNot}
@@ -314,9 +367,9 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
                   </li>
                 ))}
               </ul>
-            </section>
+            </motion.section>
 
-            <section>
+            <motion.section {...card(4)}>
               <h4 className={sectionTitle}>{t.demo.contacts}</h4>
               {shownContacts.length === 0 ? (
                 <p className="mt-2 text-sm text-text-muted">{t.demo.noContacts}</p>
@@ -343,8 +396,9 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
                   ))}
                 </ul>
               )}
-            </section>
-          </div>
+            </motion.section>
+          </motion.div>
+          )}
         </article>
       </div>
       </div>

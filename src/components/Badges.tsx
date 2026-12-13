@@ -48,7 +48,7 @@ export function SourceChip({ source, pressed, onToggle, label }: { source: Sourc
   if (!onToggle) return <span className={`${chip} align-middle`}>{body}</span>;
   return (
     <button type="button" aria-pressed={!!pressed} aria-label={label} onClick={onToggle} className="inline-flex min-h-11 min-w-11 cursor-pointer items-center align-middle">
-      <span className={`${chip} border border-border-control`}>{body}</span>
+      <span className={`${chip} grow border border-border-control`}>{body}</span>
     </button>
   );
 }

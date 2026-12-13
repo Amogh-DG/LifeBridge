@@ -114,6 +114,57 @@
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
 }
 
+/* Motion: transform and opacity only, and only when the user allows it. */
+@media (prefers-reduced-motion: no-preference) {
+  .press {
+    transition: transform 150ms var(--ease-out);
+  }
+  .press:active {
+    transform: scale(0.97);
+  }
+  .grow {
+    transition: transform 150ms var(--ease-out);
+  }
+  button:hover > .grow {
+    transform: scale(1.05);
+  }
+  input[type='checkbox']:checked {
+    animation: tick 200ms var(--ease-out);
+  }
+  .toast-in {
+    animation: rise 200ms var(--ease-out);
+  }
+  @media (max-width: 1023px) {
+    .slide-forward {
+      animation: slide-forward 200ms var(--ease-out);
+    }
+    .slide-back {
+      animation: slide-back 200ms var(--ease-out);
+    }
+  }
+}
+@keyframes tick {
+  from {
+    transform: scale(0.8);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes slide-forward {
+  from {
+    transform: translateX(12px);
+  }
+}
+@keyframes slide-back {
+  from {
+    transform: translateX(-12px);
+  }
+}
+
 /* Printing gives only the report card, in light colours. */
 @media print {
   :root,
