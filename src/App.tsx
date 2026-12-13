@@ -1,13 +1,12 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Call112 from './components/Call112';
 import Footer from './components/Footer';
 import Header from './components/Header';
 import { firstScenario, scenarioById, type Scenario } from './data/scenarios';
 import { useLang } from './i18n';
+import About from './sections/About';
 import Demo from './sections/Demo';
 import Report from './sections/Report';
-
-const About = lazy(() => import('./sections/About'));
 
 // The tool is the front page. The explainer is a second page, chosen by the URL hash.
 const explainer = ['#about', '#hero', '#problem', '#how', '#trust', '#uses', '#future', '#cta'];
@@ -60,11 +59,7 @@ export default function App() {
           <Demo selectedId={selectedId} onSelect={selectSample} onLive={setLive} />
           <Report key={live ? 'live' : selectedId} scenario={live ?? scenarioById(selectedId)} />
         </div>
-        {about && (
-          <Suspense>
-            <About onShown={scrollToHash} />
-          </Suspense>
-        )}
+        {about && <About />}
       </main>
       <Footer />
       <Call112 />

@@ -103,6 +103,7 @@ def check(browser):
     assert page.evaluate('localStorage.length + sessionStorage.length') == 0
     assert not errors, errors
 
+    check_offline_pages(browser)
     check_microphone(browser)
     check_corrections_and_recording(browser)
 
@@ -110,6 +111,16 @@ def check(browser):
     plain = browser.new_context(java_script_enabled=False).new_page()
     plain.goto(URL)
     expect(plain.locator('a[href="tel:112"]')).to_be_visible()
+
+
+def check_offline_pages(browser):
+    context = browser.new_context()
+    page = context.new_page()
+    page.goto(URL)
+    context.set_offline(True)
+    page.evaluate("location.hash = '#trust'")
+    expect(page.locator('#trust')).to_be_visible()
+    expect(page.locator('#live-text')).to_have_count(1)
 
 
 # Delivers its last phrase only after stop(), like real browsers.
@@ -171,7 +182,9 @@ def check_corrections_and_recording(browser):
     assert sent[0]['audio']['mimeType'] == 'audio/webm', sent[0]['audio']['mimeType']
 
     page.get_by_label('Location clues').fill('Plot 7, River Lane')
-    page.get_by_role('button', name='Update plan').click()
+    # The corrections show before the request goes out, so wait for the request itself.
+    with page.expect_response('**/api/analyse'):
+        page.get_by_role('button', name='Update plan').click()
     expect(page.locator('#report article')).to_contain_text('Plot 7, River Lane')
     assert sent[1]['confirmed']['locationClues'] == ['Plot 7, River Lane']
     assert not errors, errors

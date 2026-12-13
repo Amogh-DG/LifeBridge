@@ -57,6 +57,8 @@ const answerBody = z.object({
   candidates: z.tuple([z.object({ content: z.object({ parts: z.array(part) }) })], z.unknown()),
 });
 
+const spoken = z.object({ transcript: z.string() });
+
 // Checks the input, then reads the files.
 async function buildReport(
   { text, image, audio, confirmed }: Input,
@@ -118,8 +120,10 @@ function readAnswer(body: unknown, report: Report): Scenario {
       .map((p) => p.text ?? '')
       .join('');
     const sent = { text: report.text, hasImage: !!report.image, hasAudio: !!report.audio };
-    const read = toScenario(JSON.parse(answer), sent, categories);
-    const scenario = applyRules(read, read.input.content.en);
+    const raw: unknown = JSON.parse(answer);
+    const read = toScenario(raw, sent, categories);
+    // The typed words and the recording's: either can hold the warning.
+    const scenario = applyRules(read, `${report.text}\n${spoken.parse(raw).transcript}`);
     return report.confirmed ? applyFacts(scenario, report.confirmed) : scenario;
   } catch {
     throw new LiveError('badAnswer');

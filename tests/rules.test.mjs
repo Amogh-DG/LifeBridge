@@ -15,7 +15,14 @@ test('rules raise urgency in three scripts and never lower it', () => {
 test('a plain denial does not count, but a fire that will not go out does', () => {
   for (const text of ['there is no fire', 'it is not a flood', 'आग नहीं है', 'aag nahi lagi'])
     expect(redFlags(text)).toEqual([]);
-  for (const text of ['no, fire!', 'आग नहीं बुझ रही', 'he is not breathing', 'there is no way out of the fire'])
+  for (const text of [
+    'No fire brigade has come',
+    'There is no fire exit, people are inside',
+    'no, fire!',
+    'आग नहीं बुझ रही',
+    'he is not breathing',
+    'there is no way out of the fire',
+  ])
     expect(redFlags(text).length).toBeGreaterThan(0);
 });
 

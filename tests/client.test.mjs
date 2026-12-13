@@ -144,6 +144,17 @@ test('files are read, renamed to the type Gemini knows, and sent with correction
   expect(live.input.type).toBe('voice');
 });
 
+test('the rules hear the recording even when text is typed too', async () => {
+  globalThis.fetch = async () => {
+    const reply = answered();
+    const part = reply.candidates[0].content.parts[1];
+    part.text = JSON.stringify({ ...JSON.parse(part.text), transcript: 'he is not breathing' });
+    return Response.json(reply);
+  };
+  const live = await run({ text: 'please help' });
+  expect(live.analysis.urgency).toBe('critical');
+});
+
 test('an unsupported or unreadable file is refused, and Cancel stops the request', async () => {
   spy();
   await fails('fileType', { image: { size: 4, type: 'text/html', name: 'a.html' } });

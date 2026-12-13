@@ -90,12 +90,17 @@ const RULES: Rule[] = [
 
 // Hindi vowel signs are marks, so they count as part of a word too.
 const IN_WORD = '[\\p{L}\\p{M}\\p{N}]';
-// Only a denial right next to the word counts. "आग नहीं बुझ रही" (the fire will not go out) still matches.
-const DENIED_BEFORE = '(?<!(?<![\\p{L}])(?:no|not an?|no sign of) )';
+// A denial counts only when the clause ends at the word: "there is no fire." but not "no fire brigade has come".
+// "आग नहीं बुझ रही" (the fire will not go out) still matches.
+const DENIAL = '(?<![\\p{L}])(?:no|not an?|no sign of) ';
+const CLAUSE_END = ' *(?:[.,;!?।]|$)';
 const DENIED_AFTER = `(?! (?:नहीं (?:है|लगी)|nahi (?:hai|lagi))(?!${IN_WORD}))`;
 const compiled = RULES.map((rule) => ({
   ...rule,
-  pattern: new RegExp(`(?<!${IN_WORD})${DENIED_BEFORE}(?:${rule.words.join('|')})(?!${IN_WORD})${DENIED_AFTER}`, 'iu'),
+  pattern: new RegExp(
+    `(?<!${IN_WORD})(?:${rule.words.join('|')})(?!${IN_WORD})(?!(?<=${DENIAL}(?:${rule.words.join('|')}))${CLAUSE_END})${DENIED_AFTER}`,
+    'iu',
+  ),
 }));
 
 const RANK: Record<Urgency, number> = { low: 0, medium: 1, high: 2, critical: 3 };
