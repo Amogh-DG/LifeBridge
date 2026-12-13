@@ -12,7 +12,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const t = dictionaries[lang];
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = t.appName;
+    document.title = t.pageTitle;
   }, [lang, t]);
   return <LangContext.Provider value={{ lang, t, setLang }}>{children}</LangContext.Provider>;
 }

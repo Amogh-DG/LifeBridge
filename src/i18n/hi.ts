@@ -2,6 +2,7 @@ import type { en } from './en';
 
 // NEEDS HUMAN REVIEW: Hindi strings were written by AI.
 export const hi: typeof en = {
+  pageTitle: 'LIFEBridge AI: आपात रिपोर्ट ट्राइएज प्रोटोटाइप',
   appName: 'LIFEBridge AI',
   call112: 'आपातकाल? 112 पर कॉल करें',
   skipToContent: 'मुख्य सामग्री पर जाएँ',

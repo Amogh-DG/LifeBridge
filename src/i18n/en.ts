@@ -1,4 +1,5 @@
 export const en = {
+  pageTitle: 'LIFEBridge AI: emergency report triage prototype',
   appName: 'LIFEBridge AI',
   call112: 'Emergency? Call 112',
   skipToContent: 'Skip to content',
