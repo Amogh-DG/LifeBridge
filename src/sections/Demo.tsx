@@ -40,6 +40,7 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
   const replayed = run > 0 && !critical;
   const card = (i: number) => ({ ...fadeUp(Math.min(i, 4) * STAGGER, reduce), ...(replayed ? {} : { initial: false as const }) });
   const replay = () => {
+    if (running) return;
     setRun(run + 1);
     setLinked(null);
     setStage(reduce ? t.demo.stages.length : 0);
@@ -194,7 +195,7 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap gap-2 md:max-w-[320px] md:justify-end">
-              <button type="button" className={btnSecondary} onClick={replay} disabled={running}>
+              <button type="button" className={btnSecondary} onClick={replay} aria-disabled={running}>
                 <Play size={20} aria-hidden="true" />
                 {t.demo.replay}
               </button>
@@ -202,10 +203,12 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
                 <Share2 size={20} aria-hidden="true" />
                 {t.demo.share}
               </button>
-              <button type="button" className={btnSecondary} onClick={() => copy(contactLines(scenario, t).join('\n'))}>
-                <Copy size={20} aria-hidden="true" />
-                {t.demo.copyContacts}
-              </button>
+              {shownContacts.length > 0 && (
+                <button type="button" className={btnSecondary} onClick={() => copy(contactLines(scenario, t).join('\n'))}>
+                  <Copy size={20} aria-hidden="true" />
+                  {t.demo.copyContacts}
+                </button>
+              )}
             </div>
           </div>
 
@@ -227,13 +230,13 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
             {stage === null ? '' : running ? t.demo.stages[stage] : t.demo.replayDone}
           </p>
 
-          {!holding && (
+          {/* Held back with visibility, so the page keeps its height during a replay. */}
           <motion.div
-            key={`${scenario.id}-${run}`}
+            key={`${scenario.id}-${run}-${holding}`}
             initial={critical || replayed ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: dur.base, ease: easeOut }}
-            className="flex flex-col gap-6 p-4 md:px-6"
+            className={`flex flex-col gap-6 p-4 md:px-6 ${holding ? 'invisible' : ''}`}
           >
             <motion.section {...card(0)}>
               <p className="text-sm">{l(a.summary)}</p>
@@ -398,7 +401,6 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
               )}
             </motion.section>
           </motion.div>
-          )}
         </article>
       </div>
       </div>

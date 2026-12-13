@@ -18,7 +18,7 @@ export const en = {
     'hi-en': { short: 'HI+EN', name: 'Hindi and English' },
   },
   hero: {
-    badge: 'A Gemini triage demo',
+    badge: 'Prototype with sample data',
     title1: 'Turn messy emergency reports',
     title2: 'into a clear, structured plan',
     lead: 'Explore sample reports in Hindi and English. See how a Gemini triage could draft urgency, next steps and a report you can share.',
@@ -81,9 +81,9 @@ export const en = {
     items: ['A dashboard for responders to review incoming reports', 'A map view of reported locations'],
   },
   sections: {
-    problem: { eyebrow: 'Why it matters', title: 'The problem', lead: 'In an emergency, reports arrive faster than anyone can sort them.' },
+    problem: { eyebrow: 'Why it matters', title: 'The problem', lead: 'In an emergency, reports can arrive faster than they can be sorted.' },
     demo: { eyebrow: 'Try it', title: 'From message to plan', lead: 'Pick a sample report to see a drafted triage, next steps and contacts.' },
-    how: { eyebrow: 'The pipeline', title: 'How it works', lead: 'Five steps from a raw message to something you can pass on.' },
+    how: { eyebrow: 'The pipeline', title: 'How it works', lead: 'The planned pipeline, from a raw message to something you can pass on. This demo uses prepared samples.' },
     trust: { eyebrow: 'Know the limits', title: 'Trust and safety', lead: 'What the output is, what it is not, and where your data goes.' },
     report: { eyebrow: 'Pass it on', title: 'Report preview', lead: 'Built from the sample you picked above.' },
     uses: { eyebrow: 'Situations', title: 'Where it helps', lead: 'Illustrative situations, not real deployments.' },

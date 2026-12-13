@@ -30,8 +30,8 @@ export default function Header() {
     ));
 
   return (
-    <header className="border-b border-border bg-surface">
-      <div className={`${container} flex h-14 items-center gap-3 lg:gap-4`}>
+    <header className="border-b border-border bg-surface" onKeyDown={(e) => open && e.key === 'Escape' && close()}>
+      <div className={`${container} flex h-14 items-center gap-2 md:gap-3 lg:gap-4`}>
         <a href="#main" className="flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap font-display text-base font-bold md:text-lg">
           <LifeBuoy size={24} className="text-primary" aria-hidden="true" />
           {t.appName}
@@ -68,7 +68,6 @@ export default function Header() {
           id="sections-menu"
           aria-label={t.navLabel}
           className="border-t border-border lg:hidden"
-          onKeyDown={(e) => e.key === 'Escape' && close()}
         >
           <div className={`${container} flex flex-col py-2`}>
             {links('flex min-h-12 items-center border-b border-border text-base')}
