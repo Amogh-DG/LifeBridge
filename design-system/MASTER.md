@@ -324,6 +324,10 @@ On desktop the demo inbox stays in view (sticky) while the brief scrolls. Report
 
 Language tags and translation rules above still apply.
 
+### Live mode
+
+Below the sample split pane: one card holding a form, then the result in the same brief component as the samples. Order: key field with the "Get a free key" link beside it, report text with speech button, image and audio inputs, privacy notice, error, submit, stages. One Primary button (Analyse). Text inputs and textarea: `--radius-sm`, 1.5px `--border-control`, 48px minimum. Errors: `--critical-tint` box, input kept. The spinner shows only while waiting for Gemini and is static under reduced motion.
+
 ## 8. Anti-patterns
 
 - Neon, glows, gradients, glassmorphism, purple AI styling, sparkle decoration.

@@ -4,6 +4,7 @@
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { contactsIn, keepKnown } from './src/lib/validate.ts';
+import { scrub, toScenario } from './src/lib/live.ts';
 
 const book = JSON.parse(readFileSync(new URL('./src/data/contacts.json', import.meta.url), 'utf8'));
 for (const [category, list] of Object.entries(book)) {
@@ -42,4 +43,25 @@ for (const s of JSON.parse(readFileSync(file, 'utf8'))) {
     }
   }
 }
+// Live answers: unsafe numbers and links are removed, 112 and plain counts stay.
+for (const bad of ['Call 108 now', '1098 helpline', 'Ring 98765 43210', 'see www.example.com', 'it is 4 km away', '108 पर कॉल करें']) {
+  assert(scrub(bad).includes('[removed]'), `not scrubbed: ${bad}`);
+}
+for (const good of ['Call 112 now', '112 पर कॉल करें', 'About 200 people, 10 to 12 children']) assert.equal(scrub(good), good);
+
+const answer = {
+  language: 'en', title: 't', transcript: '', incidentType: 'i', urgency: 'high', confidence: 'low', summary: 'Dial 108',
+  observed: [{ text: 'x', source: 'voice' }], reported: [{ text: 'r', quote: 'not there', source: 'text', extra: 1 }],
+  unverifiedClaims: [], risks: [], peopleAtRisk: [], locationClues: [], missingInfo: [], firstAid: false,
+  actions: { next5Minutes: [], nextHour: [], doNot: [] }, resourceCategories: ['police', 'made-up'], phone: '000',
+};
+const sent = { text: 'water rising', hasImage: false, hasAudio: false };
+const live = toScenario(answer, sent, Object.keys(book));
+assert.deepEqual(live.analysis.resourceCategories, ['emergency', 'police']);
+assert.deepEqual(live.analysis.observed, [], 'nothing observed without media');
+assert.equal(live.analysis.reported[0].quote.en, '');
+assert.equal(live.analysis.summary.en, 'Dial [removed]');
+assert(!JSON.stringify(live).includes('"phone"') && !JSON.stringify(live).includes('extra'));
+assert.throws(() => toScenario({ ...answer, urgency: 'huge' }, sent, []));
+assert.throws(() => toScenario({ ...answer, summary: undefined }, sent, []));
 console.log('sample data ok');

@@ -27,7 +27,7 @@ export function reportModel(s: Scenario, t: typeof en, lang: 'en' | 'hi', at: Da
     title: l(s.title),
     meta: [`${t.report.generated}: ${when}`, `${t.report.urgency}: ${t.urgency[a.urgency]}`],
     sections: sections.filter((x) => x.items.length > 0),
-    footer: `${t.demo.aiBanner}. ${t.demo.sampleOutput}.`,
+    footer: s.live ? `${t.demo.aiBanner}.` : `${t.demo.aiBanner}. ${t.demo.sampleOutput}.`,
   };
 }
 export type ReportModel = ReturnType<typeof reportModel>;

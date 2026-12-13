@@ -2,7 +2,10 @@ type Props = { text: string; quotes: string[]; linked: number | null; onToggle: 
 
 // Splits the report into plain text and linked phrases. Spans, not buttons, so long phrases wrap.
 export default function ReportText({ text, quotes, linked, onToggle }: Props) {
-  const parts = quotes.map((quote, i) => ({ quote, i, at: text.indexOf(quote) })).sort((a, b) => a.at - b.at);
+  const found = quotes.map((quote, i) => ({ quote, i, at: text.indexOf(quote) })).sort((a, b) => a.at - b.at);
+  // Empty, missing or overlapping quotes (possible in a live answer) are not linked.
+  let free = 0;
+  const parts = found.filter(({ quote, at }) => quote && at >= free && (free = at + quote.length) > 0);
   let end = 0;
   return (
     <>

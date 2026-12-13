@@ -13,6 +13,8 @@ type ReportedFact = Fact & { quote: ReportString };
 
 export type Scenario = {
   id: string;
+  // Set only for an answer from the live Gemini mode.
+  live?: boolean;
   title: Localized;
   lang: ReportLang;
   excerpt: ReportString;
