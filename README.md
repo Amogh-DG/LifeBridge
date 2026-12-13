@@ -2,6 +2,8 @@
 
 **Turn a messy emergency report into a draft triage, next steps and a report you can share.**
 
+**Live site: https://wholifebridge.vercel.app/**
+
 Built with React, TypeScript, Tailwind CSS and the Gemini API (model: **Gemini 3.8 Flash**, `gemini-3.8-flash`), plus one Vercel function. English and Hindi.
 
 > [!WARNING]
