@@ -11,6 +11,7 @@ export default function Section({ id, title, lead, eyebrow, aside, center, insta
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={`${container} py-8 md:py-12 ${center ? 'text-center' : ''}`}>
       <motion.div
+        data-reveal
         initial={instant ? false : { opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true }}

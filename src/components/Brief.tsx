@@ -150,8 +150,8 @@ export default function Brief({ scenario, linked, setLinked, ticks, onTick, head
                 <p className="mt-2 text-sm text-text-muted">{t.demo.nothingObserved}</p>
               ) : (
                 <ul className="mt-2 list-disc space-y-2 pl-5 text-sm" lang={own}>
-                  {a.observed.map((f) => (
-                    <li key={f.text.en}>
+                  {a.observed.map((f, i) => (
+                    <li key={i}>
                       {l(f.text)} <SourceChip source={f.source} />
                     </li>
                   ))}
@@ -177,8 +177,8 @@ export default function Brief({ scenario, linked, setLinked, ticks, onTick, head
                 <div className="mt-2 flex gap-2 rounded-sm bg-surface-muted p-3 text-sm">
                   <CircleHelp size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
                   <ul className="space-y-1" lang={own}>
-                    {a.unverifiedClaims.map((c) => (
-                      <li key={c.en}>{l(c)}</li>
+                    {a.unverifiedClaims.map((c, i) => (
+                      <li key={i}>{l(c)}</li>
                     ))}
                   </ul>
                 </div>
@@ -190,8 +190,8 @@ export default function Brief({ scenario, linked, setLinked, ticks, onTick, head
               <div className="mt-2 flex gap-2 rounded-sm border-2 border-medium bg-medium-tint p-3 text-sm text-medium-ink">
                 <CircleAlert size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <ul className="space-y-1" lang={own}>
-                  {a.missingInfo.map((m) => (
-                    <li key={m.en}>{l(m)}</li>
+                  {a.missingInfo.map((m, i) => (
+                    <li key={i}>{l(m)}</li>
                   ))}
                 </ul>
               </div>
@@ -208,8 +208,8 @@ export default function Brief({ scenario, linked, setLinked, ticks, onTick, head
                 <section key={title} className="rounded-sm border border-border p-3">
                   <h4 className="text-sm font-bold">{title}</h4>
                   <ul className="mt-1 list-disc space-y-1 pl-5 text-sm" lang={own}>
-                    {items.map((x) => (
-                      <li key={x.en}>{l(x)}</li>
+                    {items.map((x, i) => (
+                      <li key={i}>{l(x)}</li>
                     ))}
                   </ul>
                 </section>
@@ -239,8 +239,8 @@ export default function Brief({ scenario, linked, setLinked, ticks, onTick, head
                 {t.demo.doNot}
               </h4>
               <ul className="mt-2 space-y-2 text-sm" lang={own}>
-                {a.actions.doNot.map((d) => (
-                  <li key={d.en} className="flex gap-2">
+                {a.actions.doNot.map((d, i) => (
+                  <li key={i} className="flex gap-2">
                     <X size={20} className="mt-0.5 shrink-0 text-caution" aria-hidden="true" />
                     {l(d)}
                   </li>

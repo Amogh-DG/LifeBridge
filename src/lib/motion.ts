@@ -14,6 +14,8 @@ export const fadeUp = (delay: number, reduce: boolean | null) => ({
 
 // Landing cards pop up as they scroll into view. Reduced motion: a plain fade, no stagger.
 export const popIn = (i: number, reduce: boolean | null) => ({
+  // Marks the element for the print styles.
+  'data-reveal': true,
   initial: { opacity: 0, y: reduce ? 0 : 32, scale: reduce ? 1 : 0.94 },
   whileInView: { opacity: 1, y: 0, scale: 1 },
   viewport: { once: true, margin: '0px 0px -10% 0px' },

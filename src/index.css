@@ -178,6 +178,10 @@
   a[href='tel:112'] {
     display: none !important;
   }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 @layer base {
