@@ -1,0 +1,154 @@
+@import 'tailwindcss';
+
+/* All values come from design-system/MASTER.md. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f8f6, #0f161b);
+  --surface: light-dark(#ffffff, #172128);
+  --surface-muted: light-dark(#edf0ee, #1f2c34);
+  --text: light-dark(#14212b, #e8eef0);
+  --text-muted: light-dark(#4a5a66, #a9b8c0);
+  --border: light-dark(#d5dcd9, #2c3b44);
+  --border-control: light-dark(#6b7a83, #6f8591);
+  --primary: light-dark(#0b5c7a, #6cc3e0);
+  --primary-hover: light-dark(#084a63, #8ad2ea);
+  --primary-tint: light-dark(#e1f0f5, #12303c);
+  --on-primary: light-dark(#ffffff, #06222d);
+  --focus: light-dark(#0b5c7a, #8ad2ea);
+  --caution: light-dark(#a3214f, #ff8fb1);
+
+  --critical: light-dark(#b3261e, #ff8a80);
+  --on-critical: light-dark(#ffffff, #2a0503);
+  --critical-tint: light-dark(#fce9e7, #3a1a18);
+  --critical-ink: light-dark(#8c1d18, #ffb4ab);
+  --high: light-dark(#a4470a, #ffa866);
+  --on-high: light-dark(#ffffff, #2a1200);
+  --high-tint: light-dark(#fdeee0, #38230f);
+  --high-ink: light-dark(#7c3405, #ffc599);
+  --medium: light-dark(#7a5d00, #e8c547);
+  --on-medium: light-dark(#ffffff, #221a00);
+  --medium-tint: light-dark(#fbf1cc, #332b0d);
+  --medium-ink: light-dark(#5c4600, #f2d97a);
+  --low: light-dark(#2e6b46, #7fcb9a);
+  --on-low: light-dark(#ffffff, #04210f);
+  --low-tint: light-dark(#e3f2e8, #15301f);
+  --low-ink: light-dark(#1f4d31, #a8e0bb);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-border-control: var(--border-control);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-tint: var(--primary-tint);
+  --color-on-primary: var(--on-primary);
+  --color-focus: var(--focus);
+  --color-caution: var(--caution);
+  --color-critical: var(--critical);
+  --color-on-critical: var(--on-critical);
+  --color-critical-tint: var(--critical-tint);
+  --color-critical-ink: var(--critical-ink);
+  --color-high: var(--high);
+  --color-on-high: var(--on-high);
+  --color-high-tint: var(--high-tint);
+  --color-high-ink: var(--high-ink);
+  --color-medium: var(--medium);
+  --color-on-medium: var(--on-medium);
+  --color-medium-tint: var(--medium-tint);
+  --color-medium-ink: var(--medium-ink);
+  --color-low: var(--low);
+  --color-on-low: var(--on-low);
+  --color-low-tint: var(--low-tint);
+  --color-low-ink: var(--low-ink);
+
+  --font-*: initial;
+  --font-display: 'Hind', system-ui, sans-serif;
+  --font-body: 'Mukta', system-ui, sans-serif;
+
+  --text-*: initial;
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5rem;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.75rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.875rem;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 2.25rem;
+  --text-2xl: 1.875rem;
+  --text-2xl--line-height: 2.75rem;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 3.25rem;
+  --text-hero: 2.25rem;
+  --text-hero--line-height: 2.75rem;
+  --text-hero-md: 3.5rem;
+  --text-hero-md--line-height: 4rem;
+  --text-hero-lg: 4rem;
+  --text-hero-lg--line-height: 4.5rem;
+
+  --radius-*: initial;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  --shadow-*: initial;
+  --shadow-1: 0 1px 2px light-dark(rgb(20 33 43 / 0.08), transparent);
+  --shadow-2: 0 6px 20px light-dark(rgb(20 33 43 / 0.12), rgb(0 0 0 / 0.45));
+
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* Printing gives only the report card, in light colours. */
+@media print {
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+  }
+  header,
+  footer,
+  main > :not(#report),
+  a[href='tel:112'] {
+    display: none !important;
+  }
+}
+
+@layer base {
+  html {
+    /* keeps focused controls clear of the sticky 112 button */
+    scroll-padding-bottom: 96px;
+  }
+  body {
+    @apply bg-bg font-body text-base text-text;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  h1,
+  h2 {
+    @apply font-display font-bold;
+  }
+  #hero-title:lang(en) {
+    letter-spacing: -0.02em;
+  }
+  #hero-title:lang(hi) {
+    line-height: 1.35;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+}

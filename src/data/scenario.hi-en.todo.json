@@ -1,0 +1,25 @@
+{
+  "_TODO": "OWNER: add your real mixed Hindi/English sample. Fill every TODO, then move this object (without _TODO) into scenarios.json. Not imported by the app. Do not let AI write the mixed text.",
+  "id": "TODO-mixed-sample",
+  "lang": "hi-en",
+  "title": { "en": "TODO", "hi": "TODO" },
+  "excerpt": { "mixed": "TODO original mixed text", "en": "TODO translation", "hi": "TODO translation" },
+  "input": { "type": "TODO text | voice | screenshot", "content": { "mixed": "TODO original mixed text", "en": "TODO translation", "hi": "TODO translation" } },
+  "analysis": {
+    "incidentType": { "en": "TODO", "hi": "TODO" },
+    "urgency": "TODO critical | high | medium | low",
+    "confidence": "TODO low | medium | high",
+    "summary": { "en": "TODO", "hi": "TODO" },
+    "noMedia": true,
+    "observed": [],
+    "reported": [{ "text": { "en": "TODO", "hi": "TODO" }, "source": "TODO", "quote": { "mixed": "TODO exact phrase", "en": "TODO exact phrase", "hi": "TODO exact phrase" } }],
+    "unverifiedClaims": [],
+    "risks": [],
+    "peopleAtRisk": [],
+    "locationClues": [],
+    "missingInfo": [],
+    "firstAid": false,
+    "actions": { "next5Minutes": [], "nextHour": [], "doNot": [] },
+    "resourceCategories": []
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "emergency": [{ "name": "112", "phone": "112", "sourceUrl": "TODO", "lastVerified": null, "verified": false }],
+  "ambulance": [{ "name": "TODO", "phone": "TODO", "sourceUrl": "TODO", "lastVerified": null, "verified": false }],
+  "police": [{ "name": "TODO", "phone": "TODO", "sourceUrl": "TODO", "lastVerified": null, "verified": false }],
+  "child-helpline": [{ "name": "TODO", "phone": "TODO", "sourceUrl": "TODO", "lastVerified": null, "verified": false }],
+  "disaster-response": [{ "name": "TODO", "phone": "TODO", "sourceUrl": "TODO", "lastVerified": null, "verified": false }],
+  "food-relief": [{ "name": "TODO", "phone": "TODO", "sourceUrl": "TODO", "lastVerified": null, "verified": false }]
+}
