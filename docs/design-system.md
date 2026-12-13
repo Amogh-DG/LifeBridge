@@ -267,8 +267,8 @@ Container `--surface`, 1px `--border`, `--radius-lg`. No fake window chrome.
 5. Reported by user: facts with source chips.
 6. Not confirmed: unverified claims, `--surface-muted` box, `CircleHelp` icon.
 7. Missing information: `--medium-tint` callout, 2px `--medium` border, `--medium-ink` text, `CircleAlert` icon and the heading "Missing information". It differs from High urgency by hue (tint ΔE76 12 light, 9 dark; ink ΔE76 26 light, 27 dark), by icon (`CircleAlert`, not `TriangleAlert`) and by its heading word.
-8. Risks, people at risk, location clues: three small bento cards, one column on mobile, three at 768px and up.
-9. Next steps in two groups, "Next 5 minutes" and "Next hour": native checkboxes, 24px box inside a 48px label target, `accent-color: var(--primary)`. "Not saved: clears on reload" shows beside the heading in `text-xs` `--text-muted`. Ticks are kept in memory per scenario for the session, so switching samples keeps each list.
+8. Risks, people at risk, location clues: three columns between two divider lines (not boxed: no cards inside cards), one column on mobile, three at 768px and up.
+9. Next steps in two groups, "Next 5 minutes" and "Next hour": native checkboxes, 24px box inside a 48px label target, `accent-color: var(--primary)`. "Not saved: clears on reload" shows beside the heading in `text-xs` `--text-muted`. The two groups sit side by side at 768px and up. Ticks are kept in memory per scenario for the session, so switching samples keeps each list.
 10. Do NOT do: `--surface` card, 1px `--border`, 4px `--caution` left border. Heading in `--caution` with `Ban` icon and the word "Do NOT". Each item in `--text` with an `X` icon. Red is the accent only, never the fill.
 11. First aid, where present, is basic guidance labelled "First aid basics only, not a diagnosis" above the steps.
 12. Contacts: only entries in `src/data/contacts.json` whose `categories` match the scenario's `resourceCategories`; categories with no entry are dropped. Empty state: "No matching contacts in the list yet", each with source link and `lastVerified`. Unverified entries show the "Verify before use" badge. No distances, availability or capacity.
@@ -326,7 +326,7 @@ Language tags and translation rules above still apply.
 
 ### Live mode
 
-Below the sample split pane: one card holding a form, then the result in the same brief component as the samples. Order: key field with the "Get a free key" link beside it, report text with speech button, image and audio inputs, privacy notice, error, submit, stages. One Primary button (Analyse). Text inputs and textarea: `--radius-sm`, 1.5px `--border-control`, 48px minimum. Errors: `--critical-tint` box, input kept. The spinner shows only while waiting for Gemini and is static under reduced motion.
+Below the sample split pane: one card holding a form, then the result in the same brief component as the samples. Order: report text with speech button, image and audio inputs, key field with the "Get a free key" link beside it, privacy notice, error, submit, stages. From 1024px the report text is the left column and the attachments and key are the right one. One Primary button (Analyse). Text inputs and textarea: `--radius-sm`, 1.5px `--border-control`, 48px minimum. Errors: `--critical-tint` box, input kept. The spinner shows only while waiting for Gemini and is static under reduced motion.
 
 ## 8. Anti-patterns
 

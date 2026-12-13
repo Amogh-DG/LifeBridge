@@ -19,7 +19,7 @@ export default function Future() {
             <motion.li
               key={item}
               {...popIn(i, reduce)}
-              className="flex gap-3 rounded-lg border border-dashed border-border-control p-4 text-sm"
+              className="flex gap-3 rounded-lg border border-dashed border-border-control p-4 text-sm md:p-6"
             >
               <Icon size={24} className="shrink-0 text-text-muted" aria-hidden="true" />
               {item}

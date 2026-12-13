@@ -36,7 +36,7 @@ export default function Corrections({ scenario, busy, onUpdate }: Props) {
     <form
       onSubmit={submit}
       aria-labelledby="fix-title"
-      className="mt-4 rounded-lg border border-border bg-surface p-4 shadow-1 md:p-6"
+      className="mt-6 rounded-lg border border-border bg-surface p-4 shadow-1 md:p-6"
     >
       <h3 id="fix-title" className="font-display text-lg font-bold">
         {t.fix.title}

@@ -10,13 +10,13 @@ export default function CallScript({ scenario }: { scenario: Scenario }) {
   return (
     <section
       aria-labelledby="script-title"
-      className="mt-4 rounded-lg border border-border bg-surface p-4 shadow-1 md:p-6 print:hidden"
+      className="mt-6 rounded-lg border border-border bg-surface p-4 shadow-1 md:p-6 print:hidden"
     >
       <h3 id="script-title" className="font-display text-lg font-bold">
         {t.script.title}
       </h3>
       <p className="mt-1 text-xs text-text-muted">{t.script.note}</p>
-      <div className="mt-3 grid gap-4 md:grid-cols-2">
+      <div className="mt-4 grid gap-6 md:grid-cols-2">
         {(
           [
             ['en', en.script],
@@ -25,7 +25,7 @@ export default function CallScript({ scenario }: { scenario: Scenario }) {
         ).map(([code, words]) => {
           const said = (items: { en: string; hi: string }[]) => items.map((x) => x[code]).join(', ') || words.unknown;
           return (
-            <div key={code} lang={code} className="space-y-1 text-sm">
+            <div key={code} lang={code} className="space-y-2 text-sm">
               <p>{words.opening}</p>
               <p>
                 <strong>{words.what}:</strong> {a.incidentType[code]}

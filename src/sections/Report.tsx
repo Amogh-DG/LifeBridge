@@ -80,7 +80,7 @@ export default function Report({ scenario }: { scenario: Scenario }) {
           {t.report.print}
         </button>
       </div>
-      <article className="rounded-lg border border-border bg-surface p-4 shadow-1 md:p-8 print:border-0 print:p-0 print:shadow-none">
+      <article className="rounded-lg border border-border bg-surface p-4 shadow-1 md:p-6 print:border-0 print:p-0 print:shadow-none">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
           <div>
             <h3 className="font-display text-lg font-bold" lang={own}>

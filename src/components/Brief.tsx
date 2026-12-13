@@ -59,7 +59,7 @@ export default function Brief({
   const steps = (group: 'next5Minutes' | 'nextHour', title: string) => (
     <div>
       <h5 className="text-sm font-bold text-text-muted">{title}</h5>
-      <ul lang={own}>
+      <ul className="mt-1 space-y-2" lang={own}>
         {a.actions[group].map((step, i) => {
           const key = `${group}-${i}`;
           return (
@@ -103,8 +103,8 @@ export default function Brief({
         {!scenario.live && <span className="text-text-muted">· {t.demo.sampleOutput}</span>}
       </p>
 
-      <div className="flex flex-col gap-4 border-b border-border p-4 md:flex-row md:items-start md:justify-between md:px-6">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-col gap-4 border-b border-border p-4 md:px-6">
+        <div className="min-w-0">
           <h3 id={headingId} ref={headingRef} tabIndex={-1} className="font-display text-lg font-bold">
             <span lang={own}>{l(scenario.title)}</span>
           </h3>
@@ -115,7 +115,7 @@ export default function Brief({
             {t.demo.incident}: {l(a.incidentType)} · {t.demo.confidence}: {t.demo.confidenceLevel[a.confidence]}
           </p>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-2 md:max-w-[320px] md:justify-end">
+        <div className="flex flex-wrap gap-2">
           {extraAction}
           {/* Sharing happens at the report, where the privacy options are. */}
           <a href="#report" onClick={onShare} className={btnSecondary}>
@@ -210,7 +210,7 @@ export default function Brief({
           </div>
         </motion.section>
 
-        <motion.div {...card(4)} className="grid gap-3 md:grid-cols-3">
+        <motion.div {...card(4)} className="grid gap-4 border-y border-border py-4 md:grid-cols-3">
           {(
             [
               [t.demo.risks, a.risks],
@@ -218,7 +218,7 @@ export default function Brief({
               [t.demo.locationClues, a.locationClues],
             ] as const
           ).map(([title, items]) => (
-            <section key={title} className="rounded-sm border border-border p-3">
+            <section key={title}>
               <h4 className="text-sm font-bold">{title}</h4>
               <ul className="mt-1 list-disc space-y-1 pl-5 text-sm" lang={own}>
                 {items.map((x, i) => (
@@ -240,7 +240,7 @@ export default function Brief({
               {t.demo.firstAidNote}
             </p>
           )}
-          <div className="mt-2 flex flex-col gap-3">
+          <div className="mt-2 grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
             {steps('next5Minutes', t.demo.next5Minutes)}
             {steps('nextHour', t.demo.nextHour)}
           </div>

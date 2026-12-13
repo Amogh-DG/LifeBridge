@@ -8,12 +8,9 @@ export default function ContactList({ contacts }: { contacts: Contact[] }) {
   const { t } = useLang();
   if (contacts.length === 0) return <p className="mt-2 text-sm text-text-muted">{t.demo.noContacts}</p>;
   return (
-    <ul className="mt-2 space-y-2">
+    <ul className="mt-2 divide-y divide-border">
       {contacts.map((c) => (
-        <li
-          key={c.phone}
-          className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-sm border border-border p-3 text-sm"
-        >
+        <li key={c.phone} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3 text-sm">
           <span className="w-full font-bold">{c.name}</span>
           <a href={`tel:${c.phone}`} className="inline-flex min-h-12 items-center font-bold text-primary underline">
             {t.demo.call} {c.phone}

@@ -135,79 +135,83 @@ export default function LiveMode({ onResult }: { onResult: (result: Scenario | n
           <p className="mt-1 text-sm text-text-muted">{t.live.intro}</p>
         </div>
 
-        <div>
-          <label htmlFor="live-text" className="text-sm font-bold">
-            {t.live.textLabel}
-          </label>
-          <textarea
-            id="live-text"
-            rows={5}
-            maxLength={key.trim() ? undefined : MAX_TEXT}
-            value={text}
-            onChange={(e) => write(e.target.value)}
-            className={`${field} mt-1`}
-          />
-          {speech.supported ? (
-            <>
-              <button
-                type="button"
-                className={`${btnSecondary} mt-2`}
-                aria-pressed={speech.listening}
-                onClick={speech.toggle}
-              >
-                {speech.listening ? <Square size={20} aria-hidden="true" /> : <Mic size={20} aria-hidden="true" />}
-                {speech.listening ? t.live.stopDictation : t.live.dictate}
-              </button>
-              <p className="mt-1 text-xs text-text-muted">{t.live.speechNotice}</p>
-              <p role="alert" className="text-xs font-bold text-critical-ink empty:hidden">
-                {speech.failed ? t.live.micError : ''}
-              </p>
-            </>
-          ) : (
-            <p className="mt-2 text-xs text-text-muted">{t.live.noSpeech}</p>
-          )}
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-2">
-          {upload('live-image', t.live.imageLabel, ImageUp, [...IMAGE_TYPES, '.heic', '.heif'], setImage)}
-          {upload('live-audio', t.live.audioLabel, FileAudio, [...AUDIO_TYPES, 'audio/*'], setAudio)}
-        </div>
-        <Recorder
-          recorder={recorder}
-          audio={audio}
-          onDelete={() => {
-            setAudio(null);
-            setAudioBox(audioBox + 1);
-          }}
-        />
-
-        <div>
-          <label htmlFor="live-key" className="text-sm font-bold">
-            {t.live.keyLabel}
-          </label>
-          <div className="mt-1 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <input
-              id="live-key"
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              value={key}
-              onChange={(e) => setKey(e.target.value)}
-              aria-describedby="live-key-help"
-              className={`${field} min-h-12 sm:flex-1`}
+        <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+          <div>
+            <label htmlFor="live-text" className="text-sm font-bold">
+              {t.live.textLabel}
+            </label>
+            <textarea
+              id="live-text"
+              rows={5}
+              maxLength={key.trim() ? undefined : MAX_TEXT}
+              value={text}
+              onChange={(e) => write(e.target.value)}
+              className={`${field} mt-1 lg:min-h-64`}
             />
-            <a
-              href={STUDIO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-12 items-center text-sm font-bold text-primary underline"
-            >
-              {t.live.getKey}
-            </a>
+            {speech.supported ? (
+              <>
+                <button
+                  type="button"
+                  className={`${btnSecondary} mt-2`}
+                  aria-pressed={speech.listening}
+                  onClick={speech.toggle}
+                >
+                  {speech.listening ? <Square size={20} aria-hidden="true" /> : <Mic size={20} aria-hidden="true" />}
+                  {speech.listening ? t.live.stopDictation : t.live.dictate}
+                </button>
+                <p className="mt-1 text-xs text-text-muted">{t.live.speechNotice}</p>
+                <p role="alert" className="text-xs font-bold text-critical-ink empty:hidden">
+                  {speech.failed ? t.live.micError : ''}
+                </p>
+              </>
+            ) : (
+              <p className="mt-2 text-xs text-text-muted">{t.live.noSpeech}</p>
+            )}
           </div>
-          <p id="live-key-help" className="mt-1 text-xs text-text-muted">
-            {t.live.keyHelp}
-          </p>
+
+          <div className="flex flex-col gap-4">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-1">
+              {upload('live-image', t.live.imageLabel, ImageUp, [...IMAGE_TYPES, '.heic', '.heif'], setImage)}
+              {upload('live-audio', t.live.audioLabel, FileAudio, [...AUDIO_TYPES, 'audio/*'], setAudio)}
+            </div>
+            <Recorder
+              recorder={recorder}
+              audio={audio}
+              onDelete={() => {
+                setAudio(null);
+                setAudioBox(audioBox + 1);
+              }}
+            />
+
+            <div>
+              <label htmlFor="live-key" className="text-sm font-bold">
+                {t.live.keyLabel}
+              </label>
+              <div className="mt-1 flex flex-col gap-2 sm:flex-row sm:items-center">
+                <input
+                  id="live-key"
+                  type="password"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={key}
+                  onChange={(e) => setKey(e.target.value)}
+                  aria-describedby="live-key-help"
+                  className={`${field} min-h-12 sm:flex-1`}
+                />
+                <a
+                  href={STUDIO_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-12 items-center text-sm font-bold text-primary underline"
+                >
+                  {t.live.getKey}
+                </a>
+              </div>
+              <p id="live-key-help" className="mt-1 text-xs text-text-muted">
+                {t.live.keyHelp}
+              </p>
+            </div>
+          </div>
         </div>
 
         <p className="rounded-sm bg-surface-muted p-3 text-sm">{t.live.privacy}</p>
@@ -248,7 +252,7 @@ export default function LiveMode({ onResult }: { onResult: (result: Scenario | n
       {result && (
         <article
           aria-labelledby="live-brief-title"
-          className="mt-4 overflow-clip rounded-lg border border-border bg-surface shadow-1"
+          className="mt-6 overflow-clip rounded-lg border border-border bg-surface shadow-1"
         >
           <Brief
             scenario={result}

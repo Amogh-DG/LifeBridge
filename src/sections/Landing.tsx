@@ -26,7 +26,7 @@ import { useLang } from '../i18n';
 import { popIn } from '../lib/motion';
 import { btnPrimary, container } from '../lib/styles';
 
-const card = 'rounded-lg border border-border bg-surface p-4 shadow-1';
+const card = 'rounded-lg border border-border bg-surface p-4 shadow-1 md:p-6';
 
 function IconCard({
   icon: Icon,
