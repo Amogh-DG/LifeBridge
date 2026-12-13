@@ -151,7 +151,7 @@ export default function Demo({ selectedId, onSelect, onLive }: Props) {
             </ul>
           </div>
 
-          <article aria-labelledby="brief-title" className={`min-w-0 lg:block ${briefClass}`}>
+          <article aria-labelledby="brief-title" className={`min-w-0 wrap-anywhere lg:block ${briefClass}`}>
             {open && (
               <div className="border-b border-border p-4 lg:hidden">
                 <button type="button" className={btnSecondary} onClick={back}>

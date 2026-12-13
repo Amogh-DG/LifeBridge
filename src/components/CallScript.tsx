@@ -10,7 +10,7 @@ export default function CallScript({ scenario }: { scenario: Scenario }) {
   return (
     <section
       aria-labelledby="script-title"
-      className="mt-6 rounded-lg border border-border bg-surface p-4 shadow-1 md:p-6 print:hidden"
+      className="mt-6 wrap-anywhere rounded-lg border border-border bg-surface p-4 shadow-1 md:p-6 print:hidden"
     >
       <h3 id="script-title" className="font-display text-lg font-bold">
         {t.script.title}

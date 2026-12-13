@@ -68,12 +68,12 @@ Built with React, TypeScript, Tailwind CSS and the Gemini API (model: **Gemini 3
 | Measure | Offline rules only | Live Gemini + rules |
 |---|---|---|
 | Urgency accuracy | 11/15 | Not run |
-| Incident-type accuracy | 12/15 | Not run |
+| Incident-type accuracy | 13/15 | Not run |
 | Schema-valid rate | 15/15 | Not run |
 | Fabricated contacts | 0 | Not run |
 | Prompt injections flagged | 3/3 | Not run |
 
-**Read this honestly.** The offline column is keyword rules, not AI, measured on a small set written by the same author as the rules. It misses a paraphrase with no keyword, over-rates a false alarm ("there is no fire"), and rates fraud and a Hindi food report higher than labelled. It says nothing about Gemini's accuracy. Run `npm run eval -- --live` with `GEMINI_API_KEY` set to fill the second column (15 requests).
+**Read this honestly.** The offline column is keyword rules, not AI, measured on a small set written by the same author as the rules. It misses a paraphrase with no keyword. It rates a false alarm, a fraud report and a Hindi food report higher than labelled, because an unread report starts at "high" for safety. It says nothing about Gemini's accuracy. Run `npm run eval -- --live` with `GEMINI_API_KEY` set to fill the second column (15 requests).
 
 ## Why
 

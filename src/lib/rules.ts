@@ -1,6 +1,6 @@
 // Deterministic red-flag rules for English, Hindi and Hinglish. Pure: no AI, no network.
-// shortcut: keyword based, so it misses paraphrases and ignores "no fire". It can only raise urgency,
-// so a false match costs caution, never safety.
+// shortcut: keyword based, so it misses paraphrases and reads only the plainest negations ("no fire",
+// "आग नहीं है"). It can only raise urgency, so a false match costs caution, never safety.
 import type { Urgency } from '../data/scenarios.js';
 
 type Kind =
@@ -90,9 +90,12 @@ const RULES: Rule[] = [
 
 // Hindi vowel signs are marks, so they count as part of a word too.
 const IN_WORD = '[\\p{L}\\p{M}\\p{N}]';
+// Only a denial right next to the word counts. "आग नहीं बुझ रही" (the fire will not go out) still matches.
+const DENIED_BEFORE = '(?<!(?<![\\p{L}])(?:no|not an?|no sign of) )';
+const DENIED_AFTER = `(?! (?:नहीं (?:है|लगी)|nahi (?:hai|lagi))(?!${IN_WORD}))`;
 const compiled = RULES.map((rule) => ({
   ...rule,
-  pattern: new RegExp(`(?<!${IN_WORD})(?:${rule.words.join('|')})(?!${IN_WORD})`, 'iu'),
+  pattern: new RegExp(`(?<!${IN_WORD})${DENIED_BEFORE}(?:${rule.words.join('|')})(?!${IN_WORD})${DENIED_AFTER}`, 'iu'),
 }));
 
 const RANK: Record<Urgency, number> = { low: 0, medium: 1, high: 2, critical: 3 };

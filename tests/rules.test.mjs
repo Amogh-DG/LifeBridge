@@ -12,6 +12,13 @@ test('rules raise urgency in three scripts and never lower it', () => {
   expect(raise('low', redFlags('we have begun the firework sale'))).toEqual({ level: 'low', words: [] });
 });
 
+test('a plain denial does not count, but a fire that will not go out does', () => {
+  for (const text of ['there is no fire', 'it is not a flood', 'आग नहीं है', 'aag nahi lagi'])
+    expect(redFlags(text)).toEqual([]);
+  for (const text of ['no, fire!', 'आग नहीं बुझ रही', 'he is not breathing', 'there is no way out of the fire'])
+    expect(redFlags(text).length).toBeGreaterThan(0);
+});
+
 test('a raised answer says which words did it, and injected instructions are flagged', () => {
   const calm = fallbackScenario('all quiet');
   const low = { ...calm, analysis: { ...calm.analysis, urgency: 'low' } };

@@ -236,7 +236,7 @@ export default function LiveMode({ onResult }: { onResult: (result: Scenario | n
       {result && (
         <article
           aria-labelledby="live-brief-title"
-          className="mt-6 overflow-clip rounded-lg border border-border bg-surface shadow-1"
+          className="mt-6 wrap-anywhere overflow-clip rounded-lg border border-border bg-surface shadow-1"
         >
           <Brief
             scenario={result}

@@ -206,7 +206,8 @@ def check_accessibility(browser):
             page.evaluate(AXE)
             for name in ('home', 'live result', 'hindi', 'about'):
                 if name == 'live result':
-                    page.fill('#live-text', 'Water is rising')
+                    # One unbroken word must wrap, not widen the page.
+                    page.fill('#live-text', 'Water is rising ' + 'x' * 200)
                     page.locator('form button[type=submit]', has_text='Analyse').click()
                     expect(page.locator('#live-brief-title')).to_be_visible()
                 elif name == 'hindi':
