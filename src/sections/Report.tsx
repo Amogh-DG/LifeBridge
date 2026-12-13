@@ -87,6 +87,7 @@ export default function Report({ scenario }: { scenario: Scenario }) {
               {report.title}
             </h3>
             <p className="mt-1 text-xs text-text-muted">{report.meta[0]}</p>
+            {report.meta[2] && <p className="mt-1 text-xs font-bold">{report.meta[2]}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <UrgencyPill level={scenario.analysis.urgency} />

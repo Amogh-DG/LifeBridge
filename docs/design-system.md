@@ -97,7 +97,7 @@ WCAG 2 ratios, computed from the hex values above. Text needs 4.5:1, UI boundari
 Both families include Latin and Devanagari, so English and Hindi use the same stack.
 
 ```
-https://fonts.googleapis.com/css2?family=Hind:wght@600;700&family=Mukta:wght@400;500;700&display=swap
+Self-hosted: @fontsource/hind 600 and 700, @fontsource/mukta 400, 500 and 700 (imported in src/main.tsx)
 ```
 
 | Token | Size / line height | Use |
@@ -162,7 +162,7 @@ Bento grid: 1 column (mobile), 6 columns (768), 12 columns (1024). Gap 12 mobile
 - Sections containing urgency (demo, report) have no scroll reveal.
 - Demo replay: four stages of 300ms (Reading, Understanding, Triage, Matching), then brief cards fade up 40ms apart (delay capped at the 5th). Labelled as a replay. A critical sample keeps the whole brief visible; only the stage strip runs. Reduced motion skips the stages.
 - Scenario switch: the brief body fades in (200ms). Critical briefs appear at once. Below 1024, list and brief slide 12px (transform only).
-- Micro-interactions: buttons press to 97%, checkboxes pop on tick, the language indicator slides, linked-source chips grow 5% on hover, the toast rises 8px.
+- Micro-interactions: buttons press to 97%, checkboxes pop on tick, the language indicator fades, linked-source chips grow 5% on hover, the toast rises 8px.
 
 ## 6. Components
 
@@ -325,7 +325,7 @@ Language tags and translation rules above still apply.
 
 ### Live mode
 
-Below the sample split pane: one card holding a form, then the result in the same brief component as the samples. Order: report text with speech button, image and audio inputs, key field with the "Get a free key" link beside it, privacy notice, error, submit, stages. From 1024px the report text is the left column and the attachments and key are the right one. One Primary button (Analyse). Text inputs and textarea: `--radius-sm`, 1.5px `--border-control`, 48px minimum. Errors: `--critical-tint` box, input kept. The spinner shows only while waiting for Gemini and is static under reduced motion.
+Below the sample split pane: one card holding a form, then the result in the same brief component as the samples. Order: report text with speech button, image and audio inputs, privacy notice, error, submit, stages. From 1024px the report text is the left column and the attachments are the right one. When the AI cannot be used, the same brief shows a rule-built card whose banner reads "Offline rule fallback — AI unavailable, confirm with authorities". One Primary button (Analyse). Text inputs and textarea: `--radius-sm`, 1.5px `--border-control`, 48px minimum. Errors: `--critical-tint` box, input kept. The spinner shows only while waiting for Gemini and is static under reduced motion.
 
 ## 8. Anti-patterns
 

@@ -7,7 +7,7 @@ import { analyse } from '../src/lib/gemini';
 import { reportModel, toMarkdown, toWhatsApp } from '../src/lib/report';
 
 const run = (input) =>
-  analyse({ key: '', text: 'water', image: null, audio: null, ...input }, () => {}, new AbortController().signal);
+  analyse({ text: 'water', image: null, audio: null, ...input }, () => {}, new AbortController().signal);
 const fails = (kind, input) => expect(run(input)).rejects.toMatchObject({ kind });
 const respond = (status, body = {}) => {
   globalThis.fetch = async () => Response.json(body, { status });
@@ -21,16 +21,15 @@ test('input is checked before anything is sent', async () => {
 });
 
 test('each failure has its own message', async () => {
-  for (const [status, kind, key] of [
-    [503, 'noKey', ''],
-    [404, 'noKey', ''],
-    [413, 'tooBig', ''],
-    [429, 'quota', ''],
-    [502, 'server', ''],
-    [403, 'badKey', 'mine'],
+  for (const [status, kind] of [
+    [503, 'unavailable'],
+    [404, 'unavailable'],
+    [413, 'tooBig'],
+    [429, 'quota'],
+    [502, 'server'],
   ]) {
     respond(status);
-    await fails(kind, { key });
+    await fails(kind);
   }
   respond(200, { candidates: [] });
   await fails('badAnswer');
@@ -145,14 +144,6 @@ test('files are read, renamed to the type Gemini knows, and sent with correction
   expect(live.input.type).toBe('voice');
 });
 
-test('with an own key the request goes to Google, carrying the confirmed facts', async () => {
-  const sent = spy();
-  await run({ key: 'mine', confirmed: { incidentType: '', locationClues: [], peopleAtRisk: [] } });
-  expect(sent[0].url).toContain('generativelanguage.googleapis.com');
-  expect(sent[0].init.headers['x-goog-api-key']).toBe('mine');
-  expect(JSON.stringify(sent[0].body.contents)).toContain('confirmed by the user');
-});
-
 test('an unsupported or unreadable file is refused, and Cancel stops the request', async () => {
   spy();
   await fails('fileType', { image: { size: 4, type: 'text/html', name: 'a.html' } });
@@ -163,6 +154,6 @@ test('an unsupported or unreadable file is refused, and Cancel stops the request
   };
   const cancelled = new AbortController();
   cancelled.abort();
-  const input = { key: '', text: 'water', image: null, audio: null };
+  const input = { text: 'water', image: null, audio: null };
   await expect(analyse(input, () => {}, cancelled.signal)).rejects.toMatchObject({ kind: 'network' });
 });

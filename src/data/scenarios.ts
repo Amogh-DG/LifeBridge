@@ -13,6 +13,8 @@ export type Scenario = {
   id: string;
   // Set only for an answer from the live Gemini mode.
   live?: boolean;
+  // Set when the AI could not be used and rules built the card.
+  offline?: boolean;
   title: Localized;
   lang: ReportLang;
   excerpt: ReportString;
@@ -20,6 +22,8 @@ export type Scenario = {
   analysis: {
     incidentType: Localized;
     urgency: Urgency;
+    // The words that made the rules raise the urgency.
+    ruleWords?: string[];
     confidence: Confidence;
     summary: Localized;
     // Exact phrases that privacy options hide in a shared report.

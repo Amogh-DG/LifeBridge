@@ -1,27 +1,17 @@
 import * as z from 'zod/mini';
 import book from '../data/contacts.json';
 import type { Scenario } from '../data/scenarios';
+import { applyRules } from './fallback';
 import { applyFacts, toScenario } from './live';
-import {
-  AUDIO_TYPES,
-  ENDPOINT,
-  IMAGE_TYPES,
-  MAX_TEXT,
-  geminiRequest,
-  type Facts,
-  type Media,
-  type Report,
-} from './request';
+import { AUDIO_TYPES, IMAGE_TYPES, MAX_TEXT, type Facts, type Media, type Report } from './request';
 
 export { AUDIO_TYPES, IMAGE_TYPES, MAX_TEXT };
 const TIMEOUT_MS = 60_000;
-// Inline requests are capped at 20 MB and base64 adds a third.
-const MAX_FILE_BYTES = 14 * 1024 * 1024;
-// Through our own server the whole request must stay under Vercel's 4.5 MB.
-const MAX_SHARED_BYTES = 3 * 1024 * 1024;
+// The whole request must stay under Vercel's 4.5 MB.
+const MAX_BYTES = 3 * 1024 * 1024;
 
 export type ErrorKind =
-  'noKey' | 'noInput' | 'tooLong' | 'tooBig' | 'fileType' | 'badKey' | 'quota' | 'network' | 'server' | 'badAnswer';
+  'unavailable' | 'noInput' | 'tooLong' | 'tooBig' | 'fileType' | 'quota' | 'network' | 'server' | 'badAnswer';
 export class LiveError extends Error {
   kind: ErrorKind;
   constructor(kind: ErrorKind) {
@@ -60,26 +50,23 @@ function inline(file: File, allowed: string[]) {
   });
 }
 
-export type Input = { key: string; text: string; image: File | null; audio: File | null; confirmed?: Facts };
+export type Input = { text: string; image: File | null; audio: File | null; confirmed?: Facts };
 // Only the parts of a reply that are read. Anything missing or mistyped is left out.
 const part = z.object({ text: z.optional(z.string()), thought: z.optional(z.boolean()) });
 const answerBody = z.object({
   candidates: z.tuple([z.object({ content: z.object({ parts: z.array(part) }) })], z.unknown()),
 });
-const errorBody = z.object({ error: z.object({ details: z.array(z.object({ reason: z.optional(z.string()) })) }) });
 
 // Checks the input, then reads the files.
 async function buildReport(
-  { key, text, image, audio, confirmed }: Input,
+  { text, image, audio, confirmed }: Input,
   onStage: (stage: number) => void,
 ): Promise<Report> {
-  const own = key.trim();
   const typed = text.trim();
   if (!typed && !image && !audio) throw new LiveError('noInput');
   // Dictation can pass the text box limit. Say so instead of dropping the end.
-  if (!own && typed.length > MAX_TEXT) throw new LiveError('tooLong');
-  if ((image?.size ?? 0) + (audio?.size ?? 0) > (own ? MAX_FILE_BYTES : MAX_SHARED_BYTES))
-    throw new LiveError('tooBig');
+  if (typed.length > MAX_TEXT) throw new LiveError('tooLong');
+  if ((image?.size ?? 0) + (audio?.size ?? 0) > MAX_BYTES) throw new LiveError('tooBig');
   onStage(0);
   return {
     text: typed,
@@ -89,9 +76,8 @@ async function buildReport(
   };
 }
 
-// With the visitor's own key the report goes straight to Google, and the key only into a request header.
-// Without one it goes to /api/analyse, which holds the site owner's key.
-async function send(own: string, report: Report, signal: AbortSignal) {
+// Every report goes to our own function, which holds the only key.
+async function send(report: Report, signal: AbortSignal) {
   // One controller for both the timeout and Cancel: AbortSignal.any is missing before Safari 17.4.
   const abort = new AbortController();
   const stop = () => abort.abort();
@@ -99,17 +85,16 @@ async function send(own: string, report: Report, signal: AbortSignal) {
   signal.addEventListener('abort', stop);
   if (signal.aborted) stop();
   try {
-    const response = await fetch(own ? ENDPOINT : '/api/analyse', {
+    const response = await fetch('/api/analyse', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(own && { 'x-goog-api-key': own }) },
+      headers: { 'Content-Type': 'application/json' },
       signal: abort.signal,
-      referrerPolicy: own ? 'no-referrer' : 'same-origin',
-      body: JSON.stringify(own ? geminiRequest(report, Object.keys(book)) : report),
+      body: JSON.stringify(report),
     });
     const body: unknown = await response.json().catch(() => ({}));
     return { status: response.status, body };
   } catch {
-    // Also reached when the key holds characters a header cannot carry.
+    // Offline, timed out or cancelled.
     throw new LiveError('network');
   } finally {
     clearTimeout(timer);
@@ -117,12 +102,10 @@ async function send(own: string, report: Report, signal: AbortSignal) {
   }
 }
 
-function failureKind(own: string, status: number, body: unknown): ErrorKind {
-  // No server key, or no server at all (plain Vite): the visitor needs their own.
-  if (!own && [404, 405, 503].includes(status)) return 'noKey';
-  if (!own && status === 413) return 'tooBig';
-  const reason = errorBody.safeParse(body).data?.error.details.find((d) => d.reason)?.reason;
-  if ((own && (status === 401 || status === 403)) || reason === 'API_KEY_INVALID') return 'badKey';
+function failureKind(status: number): ErrorKind {
+  // No server key, or no server at all (plain Vite).
+  if ([404, 405, 503].includes(status)) return 'unavailable';
+  if (status === 413) return 'tooBig';
   return status === 429 ? 'quota' : 'server';
 }
 
@@ -135,7 +118,8 @@ function readAnswer(body: unknown, report: Report): Scenario {
       .map((p) => p.text ?? '')
       .join('');
     const sent = { text: report.text, hasImage: !!report.image, hasAudio: !!report.audio };
-    const scenario = toScenario(JSON.parse(answer), sent, categories);
+    const read = toScenario(JSON.parse(answer), sent, categories);
+    const scenario = applyRules(read, read.input.content.en);
     return report.confirmed ? applyFacts(scenario, report.confirmed) : scenario;
   } catch {
     throw new LiveError('badAnswer');
@@ -143,11 +127,10 @@ function readAnswer(body: unknown, report: Report): Scenario {
 }
 
 export async function analyse(input: Input, onStage: (stage: number) => void, signal: AbortSignal): Promise<Scenario> {
-  const own = input.key.trim();
   const report = await buildReport(input, onStage);
   onStage(1);
-  const { status, body } = await send(own, report, signal);
-  if (status !== 200) throw new LiveError(failureKind(own, status, body));
+  const { status, body } = await send(report, signal);
+  if (status !== 200) throw new LiveError(failureKind(status));
   onStage(2);
   return readAnswer(body, report);
 }

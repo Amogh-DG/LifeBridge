@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { m, useReducedMotion } from 'framer-motion';
 import { LayoutDashboard, Map } from 'lucide-react';
 import { Badge } from '../components/Badges';
 import Section from '../components/Section';
@@ -16,14 +16,14 @@ export default function Future() {
         {t.future.items.map((item, i) => {
           const Icon = icons[i];
           return (
-            <motion.li
+            <m.li
               key={item}
               {...popIn(i, reduce)}
               className="flex gap-3 rounded-lg border border-dashed border-border-control p-4 text-sm md:p-6"
             >
               <Icon size={24} className="shrink-0 text-text-muted" aria-hidden="true" />
               {item}
-            </motion.li>
+            </m.li>
           );
         })}
       </ul>

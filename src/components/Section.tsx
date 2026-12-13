@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { dur, easeOut } from '../lib/motion';
 import { container } from '../lib/styles';
@@ -24,7 +24,7 @@ export default function Section({ id, title, lead, eyebrow, aside, center, insta
       aria-labelledby={`${id}-title`}
       className={`${container} py-8 md:py-12 ${center ? 'text-center' : ''}`}
     >
-      <motion.div
+      <m.div
         data-reveal
         initial={instant ? false : { opacity: 0 }}
         whileInView={{ opacity: 1 }}
@@ -43,7 +43,7 @@ export default function Section({ id, title, lead, eyebrow, aside, center, insta
           </div>
           {aside}
         </div>
-      </motion.div>
+      </m.div>
       <div className="mt-6">{children}</div>
     </section>
   );

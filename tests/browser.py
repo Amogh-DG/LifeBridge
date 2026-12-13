@@ -12,7 +12,8 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 URL = 'http://localhost:4188/'
-API = '**/generativelanguage.googleapis.com/**'
+API = '**/api/analyse'
+OFFLINE = 'Offline rule fallback'
 
 
 def answer():
@@ -28,6 +29,8 @@ def check(browser):
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('console', lambda m: 'Content Security Policy' in m.text and errors.append(m.text))
+    # Fonts and every other file must come from this site.
+    page.on('request', lambda r: r.url.startswith(('http://localhost', 'data:', 'blob:')) or errors.append(r.url))
     call112 = page.locator('a.fixed[href="tel:112"]')
 
     # The composer is there on arrival; the explainer is a second page.
@@ -47,9 +50,12 @@ def check(browser):
     # The preview server has no /api, like a site with no shared key.
     page.fill('#live-text', 'Water is rising')
     submit.click()
-    expect(alert).to_contain_text('No shared key')
+    expect(alert).to_contain_text('not available')
+    live = page.locator('article[aria-labelledby=live-brief-title]')
+    expect(live).to_contain_text(OFFLINE)
+    expect(page.locator('#live-key')).to_have_count(0)
 
-    # Without a visitor key the report goes to our own function, with no key in the request.
+    # The report goes to our own function, with no key in the request.
     shared = []
     page.route('**/api/analyse', lambda r: (shared.append(r.request), r.fulfill(status=200, content_type='application/json', body=answer())))
     submit.click()
@@ -67,35 +73,38 @@ def check(browser):
     page.locator('#demo li button[aria-current]').nth(1).click()
     expect(report.locator('h3')).not_to_have_text('Test report')
 
-    page.fill('#live-key', 'test-key')
+    page.fill('#live-text', 'He is unconscious')
     for handle, message in (
-        (lambda r: r.fulfill(status=400, body=json.dumps({'error': {'details': [{'reason': 'API_KEY_INVALID'}]}})), 'did not accept this key'),
-        (lambda r: r.abort(), 'Could not reach Gemini'),
+        (lambda r: r.abort(), 'Could not reach'),
+        (lambda r: r.fulfill(status=429, body='{}'), 'usage limit'),
         (lambda r: r.fulfill(status=200, body='{"candidates":[{"content":{"parts":[{"text":"{broken"}]}}]}'), 'not in the expected form'),
     ):
         page.unroute(API)
         page.route(API, handle)
         submit.click()
         expect(alert).to_contain_text(message)
+        expect(live).to_contain_text(OFFLINE)
+    expect(live).to_contain_text('Rules raised urgency to')
+    expect(report).to_contain_text(OFFLINE)
+    expect(page.locator('section[aria-labelledby=script-title]')).to_contain_text('He is unconscious')
 
     # A photo the browser gives no type for is still accepted, and an unchecked number is removed.
     sent = []
     page.unroute(API)
     page.route(API, lambda r: (sent.append(r.request.post_data_json), r.fulfill(status=200, content_type='application/json', body=answer())))
+    page.fill('#live-text', 'Water is rising')
     page.set_input_files('#live-image', files=[{'name': 'photo.HEIC', 'mimeType': '', 'buffer': b'test'}])
     submit.click()
     brief = page.locator('article[aria-labelledby=live-brief-title]')
     expect(brief).to_contain_text('AI-generated, not confirmed')
     expect(brief).to_contain_text('[removed]')
     expect(brief).not_to_contain_text('108')
-    types = [p['inlineData']['mimeType'] for p in sent[0]['contents'][0]['parts'] if 'inlineData' in p]
-    assert types == ['image/heic'], types
+    assert sent[0]['image']['mimeType'] == 'image/heic', sent[0]['image']['mimeType']
     assert page.evaluate('localStorage.length + sessionStorage.length') == 0
     assert not errors, errors
 
     check_microphone(browser)
     check_corrections_and_recording(browser)
-    check_accessibility(browser)
 
     # 112 stays on screen without JavaScript.
     plain = browser.new_context(java_script_enabled=False).new_page()
@@ -232,6 +241,7 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch(args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
             check(browser)
+            check_accessibility(browser)
             browser.close()
         print('browser checks ok')
     finally:

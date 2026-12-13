@@ -18,9 +18,12 @@
     "build": "npm run lint && npm test && npm run typecheck && vite build",
     "preview": "vite preview",
     "test:browser": "python tests/browser.py",
+    "eval": "node scripts/eval.mjs",
     "check": "npm run format:check && npm run knip && npm run dupes && npm run build && npm run test:browser"
   },
   "dependencies": {
+    "@fontsource/hind": "^5.3.1",
+    "@fontsource/mukta": "^5.3.1",
     "framer-motion": "^15.0.2",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",

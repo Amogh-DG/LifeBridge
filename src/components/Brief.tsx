@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Ban, CircleAlert, CircleHelp, Copy, Share2, Sparkles, X } from 'lucide-react';
 import type { ReactNode, Ref } from 'react';
 import { htmlLang, type Localized, type Scenario } from '../data/scenarios';
@@ -99,7 +99,7 @@ export default function Brief({
     <>
       <p className="flex flex-wrap items-center gap-2 bg-surface-muted px-4 py-3 text-sm md:px-6">
         <Sparkles size={20} aria-hidden="true" />
-        <strong>{t.demo.aiBanner}</strong>
+        <strong>{scenario.offline ? t.offline.label : t.demo.aiBanner}</strong>
       </p>
 
       <div className="flex flex-col gap-4 border-b border-border p-4 md:px-6">
@@ -110,6 +110,11 @@ export default function Brief({
           <p className="mt-2 flex flex-wrap items-center gap-2">
             <UrgencyPill level={a.urgency} />
           </p>
+          {a.ruleWords && (
+            <p className="mt-2 text-sm font-medium">
+              {t.offline.raised} {t.urgency[a.urgency]} ({a.ruleWords.join(', ')})
+            </p>
+          )}
           <p className="mt-2 text-xs text-text-muted">
             {t.demo.incident}: {l(a.incidentType)} · {t.demo.confidence}: {t.demo.confidenceLevel[a.confidence]}
           </p>
@@ -133,26 +138,26 @@ export default function Brief({
       {below}
 
       {/* Held back with visibility, so the page keeps its height during a replay. */}
-      <motion.div
+      <m.div
         key={bodyKey}
         initial={fadeIn ? { opacity: 0 } : false}
         animate={{ opacity: 1 }}
         transition={{ duration: dur.base, ease: easeOut }}
         className={`flex flex-col gap-6 p-4 md:px-6 ${holding ? 'invisible' : ''}`}
       >
-        <motion.section {...card(0)}>
+        <m.section {...card(0)}>
           <p className="text-sm" lang={own}>
             {l(a.summary)}
           </p>
           <ReportReceived scenario={scenario} linked={linked} onToggle={toggleLink} />
-        </motion.section>
+        </m.section>
 
-        <motion.section {...card(1)}>
+        <m.section {...card(1)}>
           <h4 className={sectionTitle}>{t.demo.observed}</h4>
           {observed()}
-        </motion.section>
+        </m.section>
 
-        <motion.section {...card(2)}>
+        <m.section {...card(2)}>
           <h4 className={sectionTitle}>{t.demo.reported}</h4>
           <ul className="mt-2 list-disc space-y-2 pl-5 text-sm">
             {a.reported.map((f, i) => (
@@ -167,10 +172,10 @@ export default function Brief({
               </li>
             ))}
           </ul>
-        </motion.section>
+        </m.section>
 
         {!!a.conflicts?.length && (
-          <motion.section
+          <m.section
             {...card(3)}
             className="rounded-sm border-2 border-medium bg-medium-tint p-3 text-sm text-medium-ink"
           >
@@ -180,11 +185,11 @@ export default function Brief({
                 <li key={i}>{l(c)}</li>
               ))}
             </ul>
-          </motion.section>
+          </m.section>
         )}
 
         {a.unverifiedClaims.length > 0 && (
-          <motion.section {...card(3)}>
+          <m.section {...card(3)}>
             <h4 className={sectionTitle}>{t.demo.unverified}</h4>
             <div className="mt-2 flex gap-2 rounded-sm bg-surface-muted p-3 text-sm">
               <CircleHelp size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -194,10 +199,10 @@ export default function Brief({
                 ))}
               </ul>
             </div>
-          </motion.section>
+          </m.section>
         )}
 
-        <motion.section {...card(4)}>
+        <m.section {...card(4)}>
           <h4 className={sectionTitle}>{t.demo.missing}</h4>
           <div className="mt-2 flex gap-2 rounded-sm border-2 border-medium bg-medium-tint p-3 text-sm text-medium-ink">
             <CircleAlert size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -207,28 +212,30 @@ export default function Brief({
               ))}
             </ul>
           </div>
-        </motion.section>
+        </m.section>
 
-        <motion.div {...card(4)} className="grid gap-4 border-y border-border py-4 md:grid-cols-3">
+        <m.div {...card(4)} className="grid gap-4 border-y border-border py-4 empty:hidden md:grid-cols-3">
           {(
             [
               [t.demo.risks, a.risks],
               [t.demo.peopleAtRisk, a.peopleAtRisk],
               [t.demo.locationClues, a.locationClues],
             ] as const
-          ).map(([title, items]) => (
-            <section key={title}>
-              <h4 className="text-sm font-bold">{title}</h4>
-              <ul className="mt-1 list-disc space-y-1 pl-5 text-sm" lang={own}>
-                {items.map((x, i) => (
-                  <li key={i}>{l(x)}</li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </motion.div>
+          )
+            .filter(([, items]) => items.length > 0)
+            .map(([title, items]) => (
+              <section key={title}>
+                <h4 className="text-sm font-bold">{title}</h4>
+                <ul className="mt-1 list-disc space-y-1 pl-5 text-sm" lang={own}>
+                  {items.map((x, i) => (
+                    <li key={i}>{l(x)}</li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+        </m.div>
 
-        <motion.section {...card(4)}>
+        <m.section {...card(4)}>
           <div className="flex flex-wrap items-baseline gap-x-3">
             <h4 className={sectionTitle}>{t.demo.nextSteps}</h4>
             <span className="text-xs text-text-muted">{t.demo.notSaved}</span>
@@ -243,12 +250,9 @@ export default function Brief({
             {steps('next5Minutes', t.demo.next5Minutes)}
             {steps('nextHour', t.demo.nextHour)}
           </div>
-        </motion.section>
+        </m.section>
 
-        <motion.section
-          {...card(4)}
-          className="rounded-sm border border-l-4 border-border border-l-caution bg-surface p-4"
-        >
+        <m.section {...card(4)} className="rounded-sm border border-l-4 border-border border-l-caution bg-surface p-4">
           <h4 className={`${sectionTitle} flex items-center gap-2 text-caution`}>
             <Ban size={20} aria-hidden="true" />
             {t.demo.doNot}
@@ -261,13 +265,13 @@ export default function Brief({
               </li>
             ))}
           </ul>
-        </motion.section>
+        </m.section>
 
-        <motion.section {...card(4)}>
+        <m.section {...card(4)}>
           <h4 className={sectionTitle}>{t.demo.contacts}</h4>
           <ContactList contacts={shownContacts} />
-        </motion.section>
-      </motion.div>
+        </m.section>
+      </m.div>
       <Toast message={status} />
     </>
   );

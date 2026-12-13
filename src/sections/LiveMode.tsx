@@ -6,20 +6,25 @@ import Recorder from '../components/Recorder';
 import type { Scenario } from '../data/scenarios';
 import { useLang } from '../i18n';
 import { AUDIO_TYPES, IMAGE_TYPES, LiveError, MAX_TEXT, analyse, type ErrorKind, type Input } from '../lib/gemini';
+import { fallbackScenario } from '../lib/fallback';
 import { applyFacts } from '../lib/live';
 import type { Facts } from '../lib/request';
 import { btnPrimary, btnSecondary } from '../lib/styles';
 import { useDictation } from '../lib/useDictation';
 import { useRecorder } from '../lib/useRecorder';
 
-const STUDIO_URL = 'https://aistudio.google.com/apikey';
+// Failures where rules can still give a card. The rest are for the person to fix first.
+const FALLBACK: ErrorKind[] = ['unavailable', 'quota', 'network', 'server', 'badAnswer'];
 
 const field = 'w-full rounded-sm border-[1.5px] border-border-control bg-surface p-3 text-sm text-text';
 
+const inputType = ({ text, audio }: Input) => {
+  if (text.trim()) return 'text';
+  return audio ? 'voice' : 'screenshot';
+};
+
 export default function LiveMode({ onResult }: { onResult: (result: Scenario | null) => void }) {
   const { t, lang } = useLang();
-  // Component state only: the key is gone on reload and is never stored or logged.
-  const [key, setKey] = useState('');
   const [text, setText] = useState('');
   // Latest text, readable right after the last dictated phrase arrives.
   const latest = useRef('');
@@ -58,19 +63,27 @@ export default function LiveMode({ onResult }: { onResult: (result: Scenario | n
     onResult(answer);
   };
 
+  const present = (answer: Scenario, input: Input) => {
+    sent.current = input;
+    setLinked(null);
+    setTicks({});
+    setVersion((v) => v + 1);
+    show(answer);
+  };
+
   const run = async (input: Input) => {
     const controller = new AbortController();
     request.current = controller;
     setError(null);
     try {
-      const answer = await analyse(input, setStage, controller.signal);
-      sent.current = input;
-      setLinked(null);
-      setTicks({});
-      setVersion((v) => v + 1);
-      show(answer);
+      present(await analyse(input, setStage, controller.signal), input);
     } catch (err) {
-      if (!controller.signal.aborted) setError(err instanceof LiveError ? err.kind : 'server');
+      if (!controller.signal.aborted) {
+        const kind = err instanceof LiveError ? err.kind : 'server';
+        setError(kind);
+        // A failed update keeps the corrected card that is already shown.
+        if (!input.confirmed && FALLBACK.includes(kind)) present(fallbackScenario(input.text, inputType(input)), input);
+      }
     }
     setStage(null);
   };
@@ -85,14 +98,14 @@ export default function LiveMode({ onResult }: { onResult: (result: Scenario | n
       if (speech.listening) await speech.finish();
       if (recorder.recording) recorded = await recorder.finish();
     }
-    await run({ key, text: latest.current, image, audio: recorded ?? audio });
+    await run({ text: latest.current, image, audio: recorded ?? audio });
   };
 
   // The corrections show at once, and stay even if a new plan cannot be fetched.
   const update = (confirmed: Facts) => {
     if (!result || !sent.current) return;
     show(applyFacts(result, confirmed));
-    void run({ ...sent.current, key, confirmed });
+    void run({ ...sent.current, confirmed });
   };
 
   const stageIcon = (i: number, at: number) => {
@@ -143,7 +156,7 @@ export default function LiveMode({ onResult }: { onResult: (result: Scenario | n
             <textarea
               id="live-text"
               rows={5}
-              maxLength={key.trim() ? undefined : MAX_TEXT}
+              maxLength={MAX_TEXT}
               value={text}
               onChange={(e) => write(e.target.value)}
               className={`${field} mt-1 lg:min-h-64`}
@@ -182,35 +195,6 @@ export default function LiveMode({ onResult }: { onResult: (result: Scenario | n
                 setAudioBox(audioBox + 1);
               }}
             />
-
-            <div>
-              <label htmlFor="live-key" className="text-sm font-bold">
-                {t.live.keyLabel}
-              </label>
-              <div className="mt-1 flex flex-col gap-2 sm:flex-row sm:items-center">
-                <input
-                  id="live-key"
-                  type="password"
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={key}
-                  onChange={(e) => setKey(e.target.value)}
-                  aria-describedby="live-key-help"
-                  className={`${field} min-h-12 sm:flex-1`}
-                />
-                <a
-                  href={STUDIO_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-12 items-center text-sm font-bold text-primary underline"
-                >
-                  {t.live.getKey}
-                </a>
-              </div>
-              <p id="live-key-help" className="mt-1 text-xs text-text-muted">
-                {t.live.keyHelp}
-              </p>
-            </div>
           </div>
         </div>
 

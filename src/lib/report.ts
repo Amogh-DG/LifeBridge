@@ -48,7 +48,11 @@ export function reportModel(
     { heading: t.demo.peopleAtRisk, items: a.peopleAtRisk.map(l) },
     { heading: t.demo.risks, items: a.risks.map(l) },
     { heading: t.demo.observed, items: observedItems(a, t, lang) },
-    { heading: t.demo.reported, items: a.reported.map((f) => l(f.text)) },
+    // Rules cannot find names or places, so hiding either drops the person's own words.
+    {
+      heading: t.demo.reported,
+      items: s.offline && (hide.location || hide.names) ? [] : a.reported.map((f) => l(f.text)),
+    },
     { heading: t.demo.unverified, items: a.unverifiedClaims.map(l) },
     { heading: t.demo.missing, items: a.missingInfo.map(l) },
     { heading: t.demo.nextSteps, items: a.firstAid ? [t.demo.firstAidNote] : [] },
@@ -64,11 +68,15 @@ export function reportModel(
   const clean = redactor(hidden, t.report.hidden);
   return {
     title: clean(l(s.title)),
-    meta: [`${t.report.generated}: ${when}`, `${t.report.urgency}: ${t.urgency[a.urgency]}`],
+    meta: [
+      `${t.report.generated}: ${when}`,
+      `${t.report.urgency}: ${t.urgency[a.urgency]}`,
+      ...(a.ruleWords ? [`${t.offline.raised} ${t.urgency[a.urgency]}`] : []),
+    ],
     sections: sections
       .filter((x) => x.items.length > 0)
       .map((x) => ({ heading: x.heading, items: x.items.map(clean) })),
-    footer: `${t.demo.aiBanner}.`,
+    footer: `${s.offline ? t.offline.label : t.demo.aiBanner}.`,
   };
 }
 export type ReportModel = ReturnType<typeof reportModel>;

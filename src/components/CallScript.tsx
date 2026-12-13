@@ -36,6 +36,11 @@ export default function CallScript({ scenario }: { scenario: Scenario }) {
               <p>
                 <strong>{words.who}:</strong> {said(a.peopleAtRisk)}
               </p>
+              {scenario.offline && scenario.input.content.en && (
+                <p>
+                  <strong>{words.said}:</strong> {scenario.input.content.en}
+                </p>
+              )}
               <p>{words.closing}</p>
             </div>
           );
