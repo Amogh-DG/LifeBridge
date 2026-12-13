@@ -82,7 +82,7 @@ export default function Demo({ selectedId, onSelect }: { selectedId: string; onS
   };
 
   return (
-    <Section id="demo" instant {...t.sections.demo} aside={<Badge>{t.sampleData}</Badge>}>
+    <Section id="demo" instant page {...t.sections.demo} aside={<Badge>{t.sampleData}</Badge>}>
       <div onKeyDown={onKeyDown}>
       <div className="overflow-clip rounded-lg border border-border bg-surface shadow-1 lg:grid lg:grid-cols-[340px_1fr]">
         <div className={`border-border lg:sticky lg:top-0 lg:block lg:self-start lg:border-r ${open ? 'hidden' : moved.current ? 'slide-back' : ''}`}>

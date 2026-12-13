@@ -11,3 +11,11 @@ export const fadeUp = (delay: number, reduce: boolean | null) => ({
   animate: { opacity: 1, y: 0 },
   transition: { duration: dur.slow, ease: easeOut, delay: reduce ? 0 : delay },
 });
+
+// Landing cards pop up as they scroll into view. Reduced motion: a plain fade, no stagger.
+export const popIn = (i: number, reduce: boolean | null) => ({
+  initial: { opacity: 0, y: reduce ? 0 : 32, scale: reduce ? 1 : 0.94 },
+  whileInView: { opacity: 1, y: 0, scale: 1 },
+  viewport: { once: true, margin: '0px 0px -10% 0px' },
+  transition: { duration: 0.4, ease: easeOut, delay: reduce ? 0 : (i % 3) * 0.08 },
+});

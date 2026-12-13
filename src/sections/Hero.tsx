@@ -1,4 +1,4 @@
-import { ArrowDown, CircleAlert, FileText, ListChecks, Phone, Workflow } from 'lucide-react';
+import { ArrowDown, ArrowRight, CircleAlert, FileText, ListChecks, Phone, Workflow } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Badge, LangTag, SourceChip } from '../components/Badges';
 import { asReceived, htmlLang, scenarios } from '../data/scenarios';
@@ -49,7 +49,7 @@ export default function Hero() {
         <p className="mx-auto mt-4 max-w-[60ch] text-base text-text-muted">{t.hero.lead}</p>
         <a href="#demo" className={`${btnPrimary} mt-4`}>
           {t.hero.cta}
-          <ArrowDown size={20} aria-hidden="true" />
+          <ArrowRight size={20} aria-hidden="true" />
         </a>
       </motion.div>
 

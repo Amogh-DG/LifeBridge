@@ -32,7 +32,7 @@ export default function Header() {
   return (
     <header className="border-b border-border bg-surface" onKeyDown={(e) => open && e.key === 'Escape' && close()}>
       <div className={`${container} flex h-14 items-center gap-2 md:gap-3 lg:gap-4`}>
-        <a href="#main" className="flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap font-display text-base font-bold md:text-lg">
+        <a href="#hero" className="flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap font-display text-base font-bold md:text-lg">
           <LifeBuoy size={24} className="text-primary" aria-hidden="true" />
           {t.appName}
         </a>

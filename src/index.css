@@ -173,7 +173,8 @@
   }
   header,
   footer,
-  main > :not(#report),
+  main > [hidden],
+  main > [data-page='demo'] > :not(#report),
   a[href='tel:112'] {
     display: none !important;
   }

@@ -297,11 +297,11 @@ A tag describes the exact text it sits with, in both page languages. Inbox rows 
 
 ### Page order
 
-Ids in order: `hero`, `problem`, `demo`, `how`, `trust`, `report`, `uses`, `future`, `cta`, then the footer. Header links: Problem, Demo, How it works, Trust, Report, Future.
+Two pages in one app, chosen by the URL hash. Home: `hero`, `problem`, `how`, `trust`, `uses`, `future`, `cta`. Demo page (`#demo`, `#report`): `demo` (its heading is the h1), `report`. Both end with the footer. Header links: Problem, Demo, How it works, Trust, Report, Future.
 
 ### Section frame
 
-Every section after the hero uses the same frame: content max width 1040, padding 32px top and bottom (48px from 768). Head: optional eyebrow (`text-xs` 700 `--primary`), heading (`text-xl`, `text-2xl` from 768), one-line intro (`text-base` `--text-muted`, 60 characters wide), then 24px to the body. Each fades in once on scroll; nothing else moves.
+Every section after the hero uses the same frame: content max width 1040, padding 32px top and bottom (48px from 768). Head: optional eyebrow (`text-xs` 700 `--primary`), heading (`text-xl`, `text-2xl` from 768), one-line intro (`text-base` `--text-muted`, 60 characters wide), then 24px to the body. The heading fades in once on scroll. Home cards pop up once as they enter the viewport: 32px rise and 94% scale with fade, 400ms, 80ms apart across a row. These cards are the one exception to the 12px offset.
 
 ### Section bodies
 
