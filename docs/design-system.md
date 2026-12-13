@@ -161,7 +161,7 @@ Bento grid: 1 column (mobile), 6 columns (768), 12 columns (1024). Gap 12 mobile
 - Shared values live in `src/lib/motion.ts` and the CSS tokens in `src/index.css`.
 - Sections containing urgency (demo, report) have no scroll reveal.
 - Demo replay: four stages of 300ms (Reading, Understanding, Triage, Matching), then brief cards fade up 40ms apart (delay capped at the 5th). Labelled as a replay. A critical sample keeps the whole brief visible; only the stage strip runs. Reduced motion skips the stages.
-- Scenario switch: the brief body fades in (200ms). Critical briefs appear at once. Below 1024, list and brief slide 12px (transform only).
+- Scenario switch: the brief body fades in (200ms). Critical briefs appear at once. Below 1024 the opened brief slides 12px (transform only).
 - Micro-interactions: buttons press to 97%, checkboxes pop on tick, the language indicator fades, linked-source chips grow 5% on hover, the toast rises 8px.
 
 ## 6. Components
@@ -226,11 +226,11 @@ Chips use `text-xs` (14px) at minimum. Every chip pair is a tested token pair fr
 
 Height 56px. Wordmark "LIFEBridge AI", nav links to real sections only (Demo, How it works, Trust & Safety, Report, Use cases), language toggle, theme toggle. No sign-in, pricing, version tag, search or analytics.
 
-Below 1024px the links move into a "Sections" menu: a 48px button with `Menu` icon and visible word, `aria-expanded`, `aria-controls`. It opens a full-width list under the header (no overlay, no scroll lock). Escape and choosing a link close it and return focus to the button. The skip link stays first in tab order, and the Call 112 button stays visible with the menu open.
+Two links only: "How it works" and "Demo", the current page marked with `aria-current`, a 2px `--primary` underline and bold text. There is no menu button: below 768px the links sit on a second row under the name. The skip link stays first in tab order.
 
-Header controls: a segmented `EN | हिन्दी` control (two buttons with `aria-pressed`, 44px tall) and an icon-only theme button (44 by 44, `Sun`/`Moon`, with `aria-label` and `title`). Below 1024px the theme button sits inside the menu and the menu button is icon-only with `aria-label` "Sections". These two are the only icon-only buttons allowed. Each has an `aria-label` in the page language, the standard focus ring, a 44px target and, at 768px and up, a text tooltip on hover and keyboard focus that Escape dismisses. The menu button has `aria-expanded`.
+Header controls: a segmented `EN | हिन्दी` control (two buttons with `aria-pressed`, 44px tall) and an icon-only theme button (44 by 44, `Sun`/`Moon`, with `aria-label` and `title`). The theme button is the only icon-only button allowed. It has an `aria-label` in the page language, the standard focus ring, a 44px target and, at 768px and up, a text tooltip on hover and keyboard focus that Escape dismisses.
 
-Nav links also include Future work.
+
 
 ### Hero spacing
 
@@ -246,18 +246,16 @@ Static card, `--surface`, `--radius-lg`, `--shadow-1`. Three columns at 768px an
 
 Connectors are 1.5px `--border-control` lines, hidden when stacked. Nothing animates or loops. This card is the hero's triage preview.
 
-### Demo: split pane
+### Demo: cards and brief
 
-Container `--surface`, 1px `--border`, `--radius-lg`. No fake window chrome.
-
-**Inbox (left, 360px at 1024px and up).** Heading "Reports". One row per sample, a `button` in a list:
+**Cards.** Heading "Reports". One `button` card per sample, all closed on load: 1 column, 2 from 768px, 4 from 1280px. `--surface`, 1px `--border`, `--radius-lg`.
 
 - Source icon, title (`text-sm` 700), two-line excerpt (`text-xs`, `--text-muted`). The excerpt is the only text on the whole site allowed to clamp, because the full text is in the brief. Title, urgency pill and language tag always wrap, never truncate.
-- Urgency pill (icon plus word) and language tag on every row.
+- Urgency pill (icon plus word) and language tag on every card.
 - No timestamps.
-- Selected row: `--surface-muted` fill, 3px `--primary` left border, `aria-current="true"`.
+- Open card: `--surface-muted` fill, `--primary` border, `aria-expanded="true"`.
 
-**Brief (right).** In this order:
+**Brief (full width, below the cards, only when a card is open).** A "Close report" button on top, then in this order:
 
 1. "AI-generated, not confirmed" banner: full width, `--surface-muted`, `Sparkles` icon, at the top before any content.
 2. Header: report title (`text-lg`), urgency pill, incident type and confidence (a word: Low, Medium or High, never a number or percentage). Actions "Share report" and "Copy contacts", both Secondary. No dispatch, deploy or request actions.
@@ -272,31 +270,27 @@ Container `--surface`, 1px `--border`, `--radius-lg`. No fake window chrome.
 11. First aid, where present, is basic guidance labelled "First aid basics only, not a diagnosis" above the steps.
 12. Contacts: only entries in `src/data/contacts.json` whose `categories` match the scenario's `resourceCategories`; categories with no entry are dropped. Empty state: "No matching contacts in the list yet", each with source link and `lastVerified`. Unverified entries show the "Verify before use" badge. No distances, availability or capacity.
 
-**Mobile (below 1024px).** The inbox is the full view. Selecting a row shows the brief full screen with a "Back to reports" button at the top. Focus moves to the brief heading on open and back to the selected row on return. The sticky 112 button stays visible in both views.
+**Open and close.** Choosing a card opens its brief and moves focus to the brief heading. "Close report", Escape or choosing the same card again closes it and returns focus to the card. The sticky 112 button stays visible.
 
 ### Linked sources
 
-Each reported fact has a source chip that is a button (`aria-pressed`). Pressing it highlights the matching phrase in "Report as received" (and its translation) and outlines the source icon of the inbox row. Each highlighted phrase is also a button with the same state, so the link works both ways. Only one fact is linked at a time; pressing again or Escape clears it. Highlight: `--primary-tint` fill plus 2px `--primary` underline, so it is not colour alone. Unpressed phrases carry a dotted `--border-control` underline so they are discoverable. Inline phrases are exempt from the 44px target (inline text). Phrases are exact substrings of the sample input; never a paraphrase.
+Each reported fact has a source chip that is a button (`aria-pressed`). Pressing it highlights the matching phrase in "Report as received" (and its translation) and outlines the source icon of the open card. Each highlighted phrase is also a button with the same state, so the link works both ways. Only one fact is linked at a time; pressing again or Escape clears it. Highlight: `--primary-tint` fill plus 2px `--primary` underline, so it is not colour alone. Unpressed phrases carry a dotted `--border-control` underline so they are discoverable. Inline phrases are exempt from the 44px target (inline text). Phrases are exact substrings of the sample input; never a paraphrase.
 
 ### Translation gloss
 
 "Report as received" shows the report in its own language. A translation sits below it when the original is Hindi, or when the page is Hindi and the original is English. A Secondary button "Hide translation" / "Show translation" (`aria-expanded`) toggles it. Shown by default.
 
-### Inbox keyboard
+### Card keyboard
 
-With focus on an inbox row: Up/Down or K/J move between rows, Enter opens, Escape clears the linked highlight (and on mobile, in the brief, returns to the list). Shortcuts work only while focus is inside the demo, never globally. A one-line hint shows at 1024px and up.
-
-### Future work card
-
-A plain card titled "Future work" with a badge "Planned, not built": responder dashboard and map, as a short text list. No mock screenshots, maps, numbers or live indicators.
+With focus on a card: Up/Down or K/J move between cards, Enter opens, Escape clears the linked highlight and then closes the brief. Shortcuts work only while focus is inside the demo, never globally.
 
 ### Language tags
 
-A tag describes the exact text it sits with, in both page languages. Inbox rows and the hero pipeline card therefore show the report excerpt in its original language, with `lang` set. In the brief the tag sits beside "Report as received". Any translation is labelled "Translation" and carries no tag. `HI+EN` is only for text that really mixes both.
+A tag describes the exact text it sits with, in both page languages. Sample cards and the hero pipeline card therefore show the report excerpt in its original language, with `lang` set. In the brief the tag sits beside "Report as received". Any translation is labelled "Translation" and carries no tag. `HI+EN` is only for text that really mixes both.
 
 ### Page order
 
-Two pages in one app, chosen by the URL hash. Home: `hero`, `problem`, `how`, `trust`, `uses`, `future`, `cta`. Demo page (`#demo`, `#report`): `demo` (its heading is the h1), `report`. Both end with the footer. Header links: Problem, Demo, How it works, Trust, Report, Future.
+Two pages in one app, chosen by the URL hash. "How it works" (the opening page): `hero`, `problem`, `how`, `trust`, `uses`, `cta`. Demo page (`#demo`, `#report`): `demo` (its heading is the h1), `report`. Both end with the footer. Header links: How it works, Demo.
 
 ### Section frame
 
@@ -305,7 +299,7 @@ Every section after the hero uses the same frame: content max width 1040, paddin
 ### Section bodies
 
 - Problem: three cards. Scattered inputs, unclear urgency, unclear who to contact.
-- Demo: eyebrow, heading, intro above the split pane.
+- Demo: eyebrow, heading, intro above the composer.
 - How it works: a numbered timeline, not cards and not the hero's three-column pipeline. 40px `--primary` circles joined by a 1.5px `--border-control` line: vertical below 1024, horizontal at 1024 and up.
 - Trust: bento of six cards, 1 column, then 6 (768), then 12 (1024) with spans 7+5, 4+4+4, 12. Claims describe what the build does today. Unbuilt behaviour is written as planned.
 - Where it helps: six compact cards (icon, title, one line), 1, 2 (768), 3 (1024) columns, one "Illustrative" badge per card.
@@ -319,13 +313,13 @@ Built from the sample selected in the demo. Order: title, generation time from t
 
 Confirms copy and share. Fixed at the bottom centre, above the Call 112 button, `--text` fill with `--bg` text, `--radius-md`, `role="status"`, gone after 4 seconds, never takes focus.
 
-On desktop the demo inbox stays in view (sticky) while the brief scrolls. Report buttons are full width below 640px.
+Report buttons are full width below 640px.
 
 Language tags and translation rules above still apply.
 
 ### Live mode
 
-Below the sample split pane: one card holding a form, then the result in the same brief component as the samples. Order: report text with speech button, image and audio inputs, privacy notice, error, submit, stages. From 1024px the report text is the left column and the attachments are the right one. When the AI cannot be used, the same brief shows a rule-built card whose banner reads "Offline rule fallback — AI unavailable, confirm with authorities". One Primary button (Analyse). Text inputs and textarea: `--radius-sm`, 1.5px `--border-control`, 48px minimum. Errors: `--critical-tint` box, input kept. The spinner shows only while waiting for Gemini and is static under reduced motion.
+Above the sample cards: one card holding a form, then the result in the same brief component as the samples. Order: report text with speech button, image and audio inputs, privacy notice, error, submit, stages. From 1024px the report text is the left column and the attachments are the right one. When the AI cannot be used, the same brief shows a rule-built card whose banner reads "Offline rule fallback — AI unavailable, confirm with authorities". One Primary button (Analyse). Text inputs and textarea: `--radius-sm`, 1.5px `--border-control`, 48px minimum. Errors: `--critical-tint` box, input kept. The spinner shows only while waiting for Gemini and is static under reduced motion.
 
 ## 8. Anti-patterns
 

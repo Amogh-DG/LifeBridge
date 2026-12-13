@@ -33,15 +33,21 @@ def check(browser):
     page.on('request', lambda r: r.url.startswith(('http://localhost', 'data:', 'blob:')) or errors.append(r.url))
     call112 = page.locator('a.fixed[href="tel:112"]')
 
-    # The composer is there on arrival; the explainer is a second page.
+    # "How it works" is there on arrival; the tool is the second page, "Demo".
+    page.set_viewport_size({'width': 390, 'height': 844})
     page.goto(URL)
     expect(call112).to_be_visible()
-    expect(page.locator('#live-text')).to_be_visible()
-    expect(page.locator('#hero')).to_be_hidden()
-    page.goto(URL + '#about')
     expect(page.locator('#hero')).to_be_visible()
-    page.goto(URL + '#demo')
+    expect(page.locator('#live-text')).to_be_hidden()
+    tabs = page.locator('header nav a')
+    expect(tabs).to_have_text(['How it works', 'Demo'])
+    tabs.nth(1).click()
+    expect(page.locator('#live-text')).to_be_visible()
+    expect(page.locator('#report')).to_be_visible()
+    expect(page.locator('#hero')).to_be_hidden()
+    expect(tabs.nth(1)).to_have_attribute('aria-current', 'page')
     expect(call112).to_be_visible()
+    page.set_viewport_size({'width': 1280, 'height': 720})
 
     submit = page.locator('form button[type=submit]', has_text='Analyse')
     alert = page.locator('form[aria-labelledby=live-title] > p[role=alert]')
@@ -65,12 +71,27 @@ def check(browser):
     report = page.locator('#report article')
     expect(report.locator('h3')).to_have_text('Test report')
     expect(report).to_contain_text('AI-generated, not confirmed')
+    # The samples start closed; a card opens its brief, and Escape closes it again.
+    cards = page.locator('#demo li button[aria-expanded]')
+    sample = page.locator('article[aria-labelledby=brief-title]')
+    expect(cards).to_have_count(4)
+    expect(sample).to_have_count(0)
+    cards.first.click()
+    expect(page.locator('#brief-title')).to_be_focused()
+    page.keyboard.press('Escape')
+    expect(sample).to_have_count(0)
+    expect(cards.first).to_be_focused()
+    cards.first.click()
+    sample.get_by_role('button', name='Close report').click()
+    expect(sample).to_have_count(0)
+    cards.first.click()
+
     # Each Share button shows the report of the result it sits on.
     page.locator('article[aria-labelledby=brief-title] a[href="#report"]').click()
     expect(report.locator('h3')).not_to_have_text('Test report')
     page.locator('article[aria-labelledby=live-brief-title] a[href="#report"]').click()
     expect(report.locator('h3')).to_have_text('Test report')
-    page.locator('#demo li button[aria-current]').nth(1).click()
+    cards.nth(1).click()
     expect(report.locator('h3')).not_to_have_text('Test report')
 
     page.fill('#live-text', 'He is unconscious')
@@ -163,7 +184,7 @@ def check_corrections_and_recording(browser):
     page.on('console', lambda m: 'Content Security Policy' in m.text and errors.append(m.text))
     sent = []
     page.route('**/api/analyse', lambda r: (sent.append(r.request.post_data_json), r.fulfill(status=200, content_type='application/json', body=answer())))
-    page.goto(URL)
+    page.goto(URL + '#demo')
 
     # Record, play back, delete, record again and send while still recording.
     record = page.get_by_role('button', name='Record a voice note')
@@ -215,14 +236,17 @@ def check_accessibility(browser):
             # Reduced motion, so nothing is measured half faded in.
             page = browser.new_page(viewport={'width': width, 'height': 900}, color_scheme=scheme, reduced_motion='reduce')
             page.route('**/api/analyse', lambda r: r.fulfill(status=200, content_type='application/json', body=answer()))
-            page.goto(URL)
+            page.goto(URL + '#demo')
             page.evaluate(AXE)
-            for name in ('home', 'live result', 'hindi', 'about'):
+            for name in ('demo', 'live result', 'sample', 'hindi', 'about'):
                 if name == 'live result':
                     # One unbroken word must wrap, not widen the page.
                     page.fill('#live-text', 'Water is rising ' + 'x' * 200)
                     page.locator('form button[type=submit]', has_text='Analyse').click()
                     expect(page.locator('#live-brief-title')).to_be_visible()
+                elif name == 'sample':
+                    page.locator('#demo li button[aria-expanded]').first.click()
+                    expect(page.locator('#brief-title')).to_be_visible()
                 elif name == 'hindi':
                     page.locator('button[lang=hi]').click()
                 elif name == 'about':

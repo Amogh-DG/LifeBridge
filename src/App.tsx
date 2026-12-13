@@ -8,9 +8,8 @@ import About from './sections/About';
 import Demo from './sections/Demo';
 import Report from './sections/Report';
 
-// The tool is the front page. The explainer is a second page, chosen by the URL hash.
-const explainer = ['#about', '#hero', '#problem', '#how', '#trust', '#uses', '#future', '#cta'];
-const onAboutPage = (hash: string) => explainer.includes(hash);
+// Two pages, chosen by the URL hash: "How it works" opens first, and the tool is "Demo".
+const onDemoPage = (hash: string) => hash === '#demo' || hash === '#report';
 const scrollToHash = () => {
   const target = location.hash === '#demo' ? null : document.getElementById(location.hash.slice(1));
   if (target) target.scrollIntoView();
@@ -27,7 +26,7 @@ export default function App() {
     setSelectedId(id);
     setLive(null);
   };
-  const [about, setAbout] = useState(() => onAboutPage(location.hash));
+  const [demo, setDemo] = useState(() => onDemoPage(location.hash));
   const main = useRef<HTMLElement>(null);
   const navigated = useRef(false);
   useEffect(() => {
@@ -35,7 +34,7 @@ export default function App() {
       // The skip link stays on the current page.
       if (location.hash === '#main') return;
       navigated.current = true;
-      setAbout(onAboutPage(location.hash));
+      setDemo(onDemoPage(location.hash));
     };
     addEventListener('hashchange', change);
     return () => removeEventListener('hashchange', change);
@@ -45,21 +44,21 @@ export default function App() {
     if (!navigated.current && !location.hash) return;
     if (navigated.current) main.current?.focus({ preventScroll: true });
     scrollToHash();
-  }, [about]);
+  }, [demo]);
 
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:block focus:p-4">
         {t.skipToContent}
       </a>
-      <Header />
+      <Header demo={demo} />
       <main ref={main} id="main" tabIndex={-1} className="focus:outline-none">
         {/* The tool stays mounted, so ticks, the live result and the key survive switching. */}
-        <div hidden={about} data-page="demo">
+        <div hidden={!demo} data-page="demo">
           <Demo selectedId={selectedId} onSelect={selectSample} onLive={setLive} />
           <Report key={live ? 'live' : selectedId} scenario={live ?? scenarioById(selectedId)} />
         </div>
-        {about && <About />}
+        {!demo && <About />}
       </main>
       <Footer />
       <Call112 />

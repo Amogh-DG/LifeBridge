@@ -44,7 +44,7 @@ Built with React, TypeScript, Tailwind CSS and the Gemini API (model: **Gemini 3
 
 ## Try it in 60 seconds
 
-1. Open the site (or run it, see [Quick start](#quick-start)). The report tool is the first thing on screen.
+1. Open the site (or run it, see [Quick start](#quick-start)). It opens on "How it works"; choose **Demo** in the header.
 2. Type `Water is rising near the school, children are on the stairs` and press **Analyse with Gemini**. Without a `GEMINI_API_KEY` on the server you get the offline rule card instead.
 3. Under **Correct what was read**, fix a place or a person and press **Update plan**.
 4. Scroll to **Report preview**. Tick **Leave out exact location**, then copy it as WhatsApp text.
@@ -103,7 +103,7 @@ The model reads the report; fixed rules in code decide what the user is shown. T
 
 ## Features
 
-- **Report tool first:** type, dictate, record or attach; the explainer pages sit behind it.
+- **Two pages:** "How it works" explains the tool; "Demo" lets you type, dictate, record or attach, then share.
 - **Structured result:** urgency, observed and reported facts, gaps, next steps and a "Do NOT do" list.
 - **Corrections:** edit the incident, places and people, then update the plan. Your facts replace the model's.
 - **Mismatch warning:** flagged when the typed text and the media disagree.

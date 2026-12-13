@@ -1,4 +1,3 @@
-import Future from './Future';
 import Hero from './Hero';
 import { ClosingCta, HowItWorks, Problem, Trust, WhereItHelps } from './Landing';
 
@@ -11,7 +10,6 @@ export default function About() {
       <HowItWorks />
       <Trust />
       <WhereItHelps />
-      <Future />
       <ClosingCta />
     </>
   );

@@ -1,5 +1,5 @@
 import { useReducedMotion } from 'framer-motion';
-import { ArrowLeft, Check, Play } from 'lucide-react';
+import { Check, Play, X } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { LangTag, UrgencyPill, sourceIcon } from '../components/Badges';
 import Brief from '../components/Brief';
@@ -20,8 +20,6 @@ export default function Demo({ selectedId, onSelect, onLive }: Props) {
   const [linked, setLinked] = useState<number | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const rows = useRef<Record<string, HTMLButtonElement | null>>({});
-  // True once the list and brief have swapped, so the first paint does not slide.
-  const [moved, setMoved] = useState(false);
 
   const scenario = scenarioById(selectedId);
   const a = scenario.analysis;
@@ -50,16 +48,13 @@ export default function Demo({ selectedId, onSelect, onLive }: Props) {
     const id = setTimeout(() => setStage(stage + 1), STAGE_MS);
     return () => clearTimeout(id);
   }, [running, stage]);
-  const back = () => {
-    setMoved(true);
+  // The card that opened the brief gets focus back.
+  const close = () => {
+    setLinked(null);
     setOpen(false);
+    rows.current[selectedId]?.focus();
   };
 
-  // On narrow screens the list and the brief take turns, sliding once they have swapped.
-  let listClass = moved ? 'slide-back' : '';
-  if (open) listClass = 'hidden';
-  let briefClass = critical ? '' : 'slide-forward';
-  if (!open) briefClass = 'hidden';
   const stageDot = (i: number, at: number) => {
     if (i < at) return <Check size={16} className="text-primary" aria-hidden="true" />;
     return (
@@ -77,7 +72,7 @@ export default function Demo({ selectedId, onSelect, onLive }: Props) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') {
       if (linked !== null) setLinked(null);
-      else if (open) back();
+      else if (open) close();
       return;
     }
     const row = scenarios.findIndex((s) => rows.current[s.id] === e.target);
@@ -88,78 +83,72 @@ export default function Demo({ selectedId, onSelect, onLive }: Props) {
   };
 
   useEffect(() => {
-    if (!moved) return;
     if (open) heading.current?.focus();
-    else rows.current[selectedId]?.focus();
-  }, [moved, open, selectedId]);
+  }, [open, selectedId]);
 
   const select = (id: string) => {
+    if (open && id === selectedId) return close();
     onSelect(id);
     setLinked(null);
     setStage(null);
     setRun(0);
-    if (window.matchMedia('(max-width: 1023px)').matches) {
-      setMoved(true);
-      setOpen(true);
-    }
+    setOpen(true);
   };
 
   return (
     <Section id="demo" instant page {...t.sections.demo}>
       <LiveMode onResult={onLive} />
       <div onKeyDown={onKeyDown}>
-        <div className="mt-6 overflow-clip rounded-lg border border-border bg-surface shadow-1 lg:grid lg:grid-cols-[340px_1fr]">
-          <div className={`border-border lg:sticky lg:top-0 lg:block lg:self-start lg:border-r ${listClass}`}>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-4">
-              <h3 className="font-display text-lg font-bold">{t.demo.inboxTitle}</h3>
-            </div>
-            <p className="hidden border-b border-border px-4 py-2 text-xs text-text-muted lg:block">{t.demo.keyHint}</p>
-            <ul>
-              {scenarios.map((s) => {
-                const current = s.id === selectedId;
-                const Icon = sourceIcon[s.input.type];
-                return (
-                  <li key={s.id} className="border-b border-border">
-                    <button
-                      ref={(el) => {
-                        rows.current[s.id] = el;
-                      }}
-                      type="button"
-                      aria-current={current}
-                      onClick={() => select(s.id)}
-                      className={`flex w-full cursor-pointer gap-3 border-l-[3px] p-4 text-left ${current ? 'border-primary bg-surface-muted' : 'border-transparent hover:bg-surface-muted'}`}
+        <h3 className="mt-6 font-display text-lg font-bold">{t.demo.inboxTitle}</h3>
+        <ul className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          {scenarios.map((s) => {
+            const current = open && s.id === selectedId;
+            const Icon = sourceIcon[s.input.type];
+            return (
+              <li key={s.id} className="flex">
+                <button
+                  ref={(el) => {
+                    rows.current[s.id] = el;
+                  }}
+                  type="button"
+                  aria-expanded={current}
+                  aria-controls={current ? 'sample-brief' : undefined}
+                  onClick={() => select(s.id)}
+                  className={`flex w-full cursor-pointer flex-col items-start gap-2 rounded-lg border p-4 text-left shadow-1 ${current ? 'border-primary bg-surface-muted' : 'border-border bg-surface hover:bg-surface-muted'}`}
+                >
+                  <span className="flex items-start gap-3">
+                    <span
+                      className={`flex size-10 shrink-0 items-center justify-center rounded-sm border ${current && linked !== null ? 'border-2 border-primary bg-primary-tint text-primary' : 'border-border bg-surface text-text-muted'}`}
                     >
-                      <span
-                        className={`flex size-10 shrink-0 items-center justify-center rounded-sm border ${current && linked !== null ? 'border-2 border-primary bg-primary-tint text-primary' : 'border-border bg-surface text-text-muted'}`}
-                      >
-                        <Icon size={20} aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-bold">{l(s.title)}</span>
-                        <span className="mt-1 line-clamp-2 text-xs leading-6 text-text-muted" lang={htmlLang(s.lang)}>
-                          {asReceived(s.excerpt, s.lang)}
-                        </span>
-                        <span className="mt-2 flex flex-wrap items-center gap-2">
-                          <UrgencyPill level={s.analysis.urgency} />
-                          <LangTag lang={s.lang} />
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          <article aria-labelledby="brief-title" className={`min-w-0 wrap-anywhere lg:block ${briefClass}`}>
-            {open && (
-              <div className="border-b border-border p-4 lg:hidden">
-                <button type="button" className={btnSecondary} onClick={back}>
-                  <ArrowLeft size={20} aria-hidden="true" />
-                  {t.demo.back}
+                      <Icon size={20} aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 text-sm font-bold">{l(s.title)}</span>
+                  </span>
+                  <span className="line-clamp-2 text-xs leading-6 text-text-muted" lang={htmlLang(s.lang)}>
+                    {asReceived(s.excerpt, s.lang)}
+                  </span>
+                  <span className="mt-auto flex flex-wrap items-center gap-2">
+                    <UrgencyPill level={s.analysis.urgency} />
+                    <LangTag lang={s.lang} />
+                  </span>
                 </button>
-              </div>
-            )}
+              </li>
+            );
+          })}
+        </ul>
+
+        {open && (
+          <article
+            id="sample-brief"
+            aria-labelledby="brief-title"
+            className={`mt-4 min-w-0 wrap-anywhere overflow-clip rounded-lg border border-border bg-surface shadow-1 ${critical ? '' : 'slide-forward'}`}
+          >
+            <div className="flex justify-end border-b border-border p-4">
+              <button type="button" className={btnSecondary} onClick={close}>
+                <X size={20} aria-hidden="true" />
+                {t.demo.close}
+              </button>
+            </div>
             <Brief
               key={scenario.id}
               scenario={scenario}
@@ -208,7 +197,7 @@ export default function Demo({ selectedId, onSelect, onLive }: Props) {
               }
             />
           </article>
-        </div>
+        )}
       </div>
     </Section>
   );

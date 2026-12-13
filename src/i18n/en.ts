@@ -6,8 +6,7 @@ export const en = {
   langGroup: 'Language',
   langNames: { en: 'EN', hi: 'हिन्दी' },
   navLabel: 'Sections',
-  menu: 'Sections',
-  nav: { problem: 'Problem', demo: 'Demo', how: 'How it works', trust: 'Trust', report: 'Report', future: 'Future' },
+  nav: { how: 'How it works', demo: 'Demo' },
   themeDark: 'Switch to dark theme',
   themeLight: 'Switch to light theme',
   urgency: { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low' },
@@ -30,7 +29,6 @@ export const en = {
   demo: {
     translation: 'Translation',
     showSource: 'Show source in report',
-    keyHint: '↑ ↓ or J K to move · Enter to open · Esc to clear',
     showTranslation: 'Show translation',
     hideTranslation: 'Hide translation',
     replay: 'Replay',
@@ -39,7 +37,7 @@ export const en = {
     replayNote: 'A replay, not a live analysis.',
     nothingObserved: 'Nothing was observed in the attached media.',
     inboxTitle: 'Reports',
-    back: 'Back to reports',
+    close: 'Close report',
     aiBanner: 'AI-generated, not confirmed',
     share: 'Share report',
     copyContacts: 'Copy contacts',
@@ -104,11 +102,6 @@ export const en = {
       'Do not move a badly injured person unless they are in danger.',
       'Do not forward unconfirmed details.',
     ],
-  },
-  future: {
-    title: 'Future work',
-    badge: 'Planned, not built',
-    items: ['A dashboard for responders to review incoming reports', 'A map view of reported locations'],
   },
   live: {
     title: 'Try with your own report',
@@ -176,7 +169,6 @@ export const en = {
   footer: {
     disclaimer: 'Prototype, not an emergency service. AI output can be wrong and is not confirmed.',
     reminder: 'In an emergency, call 112.',
-    repo: 'Source code on GitHub',
   },
   illustrative: 'Illustrative',
   fix: {

@@ -138,9 +138,6 @@
     .slide-forward {
       animation: slide-forward 200ms var(--ease-out);
     }
-    .slide-back {
-      animation: slide-back 200ms var(--ease-out);
-    }
   }
 }
 @keyframes tick {
@@ -157,11 +154,6 @@
 @keyframes slide-forward {
   from {
     transform: translateX(12px);
-  }
-}
-@keyframes slide-back {
-  from {
-    transform: translateX(-12px);
   }
 }
 

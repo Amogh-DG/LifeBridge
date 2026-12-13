@@ -16,11 +16,6 @@ export default function Footer() {
           <PhoneCall size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
           {t.footer.reminder}
         </p>
-        <p>
-          <a href="https://github.com/Amogh-DG/LifeBridge" className="inline-block py-1 text-primary underline">
-            {t.footer.repo}
-          </a>
-        </p>
       </div>
     </footer>
   );
