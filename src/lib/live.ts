@@ -1,5 +1,5 @@
 // Shape, validation and safety filtering for a live Gemini answer. Pure, so scripts/check-data.mjs can test it.
-import type { Scenario, Source } from '../data/scenarios';
+import type { Scenario, Source } from '../data/scenarios.js';
 
 type Schema = {
   type: 'object' | 'array' | 'string' | 'boolean';

@@ -1,4 +1,4 @@
-import raw from './scenarios.json';
+import raw from './scenarios.json' with { type: 'json' };
 
 export type Localized = { en: string; hi: string };
 // Text that exists in the report's own language. `mixed` is required when lang is 'hi-en'.

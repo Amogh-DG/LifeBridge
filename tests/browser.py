@@ -37,10 +37,21 @@ def check(browser):
     submit = page.locator('form button[type=submit]')
     alert = page.locator('form > p[role=alert]')
     submit.click()
-    expect(alert).to_contain_text('Add your Gemini API key')
+    expect(alert).to_contain_text('Type a report')
+    # The preview server has no /api, like a site with no shared key.
+    page.fill('#live-text', 'Water is rising')
+    submit.click()
+    expect(alert).to_contain_text('No shared key')
+
+    # Without a visitor key the report goes to our own function, with no key in the request.
+    shared = []
+    page.route('**/api/analyse', lambda r: (shared.append(r.request), r.fulfill(status=200, content_type='application/json', body=answer())))
+    submit.click()
+    expect(page.locator('article[aria-labelledby=live-brief-title]')).to_contain_text('AI-generated, not confirmed')
+    assert shared[0].post_data_json == {'text': 'Water is rising'}
+    assert 'x-goog-api-key' not in shared[0].headers
 
     page.fill('#live-key', 'test-key')
-    page.fill('#live-text', 'Water is rising')
     for handle, message in (
         (lambda r: r.fulfill(status=400, body=json.dumps({'error': {'details': [{'reason': 'API_KEY_INVALID'}]}})), 'did not accept this key'),
         (lambda r: r.abort(), 'Could not reach Gemini'),

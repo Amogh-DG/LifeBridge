@@ -2,7 +2,7 @@
 
 **Turn a messy emergency report into a draft triage, next steps and a report you can share.**
 
-Frontend only. Built with React, TypeScript, Tailwind CSS and the Gemini API. English and Hindi.
+Built with React, TypeScript, Tailwind CSS and the Gemini API, plus one Vercel function. English and Hindi.
 
 > [!WARNING]
 > **This is a prototype, not an emergency service.** In an emergency, call **112**. AI output can be wrong.
@@ -30,7 +30,7 @@ Frontend only. Built with React, TypeScript, Tailwind CSS and the Gemini API. En
 ## Features
 
 - **Four prepared samples**, labelled "Sample output", that work without a key.
-- **Live mode** with your own Gemini API key: text, image, audio file or browser dictation.
+- **Live mode**: text, image, audio file or browser dictation, with the site's Gemini key or your own.
 - **Structured result:** urgency, observed and reported facts, gaps, next steps and a "Do NOT do" list.
 - **Traceable:** each reported fact links to the phrase it came from.
 - **Share:** copy as WhatsApp text or Markdown, or print to PDF.
@@ -49,18 +49,18 @@ npm install
 npm run dev      # http://localhost:5173
 ```
 
-For live mode, get a free API key at [Google AI Studio](https://aistudio.google.com/apikey) and paste it into the demo page.
+For live mode, get a free API key at [Google AI Studio](https://aistudio.google.com/apikey) and paste it into the demo page. `npm run dev` does not run the server function; use `vercel dev` for that.
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | Start the development server |
-| `npm run build` | Check the data, type-check and build to `dist/` |
+| `npm run build` | Check the data and server function, type-check, build to `dist/` |
 | `npm run preview` | Serve the build |
 | `npm run test:browser` | Browser checks on the build. Needs Python with Playwright |
 
 ## How it works
 
-The browser makes one `generateContent` call to Gemini. The model name is one constant in [`src/lib/gemini.ts`](src/lib/gemini.ts) (`gemini-3.8-flash`).
+Each report is one `generateContent` call. With your own key the browser calls Gemini directly. Without one, [`api/analyse.ts`](api/analyse.ts) calls it with the site's key. The model name is one constant in [`src/lib/request.ts`](src/lib/request.ts) (`gemini-3.8-flash`).
 
 ```text
 text / photo / audio  →  Gemini (fixed schema)  →  validate and filter  →  brief + contacts from contacts.json
@@ -87,14 +87,16 @@ The filter is pattern based. A number written out in words, or with no contact w
 - A **Call 112** button stays on every screen, also without JavaScript.
 - Critical results appear at once, never behind an animation.
 - Each contact shows its source and last check, or "Verify before use".
-- Your API key stays in memory. It is never stored, logged or put in a URL, and is gone on reload.
-- Live mode sends your text, images and audio **from your browser to Google**. Browser dictation may send audio to your **browser vendor**.
-- No backend, analytics or cookies. Fonts load from Google Fonts.
-- Any script on the page could read the key while the tab is open. Use a key you can revoke.
+- Your own API key stays in memory. It is never stored, logged or put in a URL, and is gone on reload.
+- With your key, your report goes **from your browser to Google**. Without it, it passes **through the site's server** first, which stores and logs nothing. Browser dictation may send audio to your **browser vendor**.
+- No database, analytics or cookies. Fonts load from Google Fonts.
+- The server function takes only a report, checks the calling site and size, and limits each address to 5 requests a minute. This limit is per server instance.
+- Any script on the page could read your key while the tab is open. Use a key you can revoke.
 
 ## Project structure
 
 ```text
+api/            server function that holds the site's key
 src/
   sections/     page sections, including the demo, live mode and report
   components/   shared interface parts
@@ -111,7 +113,7 @@ Design tokens and layout rules: [`docs/design-system.md`](docs/design-system.md)
 
 ## Deploy
 
-On [Vercel](https://vercel.com): **Add New → Project**, import the repository and keep the detected settings (framework **Vite**, output `dist`). No environment variables are needed. The social preview image uses the production domain automatically.
+On [Vercel](https://vercel.com): **Add New → Project**, import the repository and keep the detected settings (framework **Vite**, output `dist`). To let visitors use live mode without a key, add `GEMINI_API_KEY` under **Settings → Environment Variables** and redeploy. Never prefix it with `VITE_`. Cap the key's quota in Google and add a Vercel Firewall rate limit before sharing the site widely. The social preview image uses the production domain automatically.
 
 ## Limitations
 
@@ -122,7 +124,7 @@ On [Vercel](https://vercel.com): **Add New → Project**, import the repository 
 - Only 112 is listed, and it is **not yet verified**. Other contacts are empty.
 - Hindi text and safety advice have not had human review.
 - The report preview covers samples only, not live results.
-- Uploads are limited to 14 MB. Browser dictation depends on the browser.
+- Uploads are limited to 3 MB through the server, 14 MB with your own key. Browser dictation depends on the browser.
 
 ## Roadmap
 
