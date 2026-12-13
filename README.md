@@ -1,5 +1,7 @@
 # LIFEBridge AI
 
+> Built for PromptWars X NEXORA
+
 **Turn a messy emergency report into a draft triage, next steps and a report you can share.**
 
 **Live site: https://wholifebridge.vercel.app/**
